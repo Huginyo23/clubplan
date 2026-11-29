@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getLigas, crearLiga, eliminarLiga, getPartidos, addPartido, eliminarPartido, getLigaStats, getClasificacion, addClasificacion, eliminarClasificacion, sincronizarLiga } from '../api'
+import Modal from './Modal'
 
 function LigaSection({ equipoId, esEntrenador }) {
   const [ligas, setLigas] = useState([])
@@ -16,6 +17,7 @@ function LigaSection({ equipoId, esEntrenador }) {
   const [creandoEquipo, setCreandoEquipo] = useState(false)
   const [formEquipo, setFormEquipo] = useState({ nombre: '', posicion: '', pj: '0', pg: '0', pe: '0', pp: '0', gf: '0', gc: '0', pts: '0', esPropio: false })
   const [verLiga, setVerLiga] = useState(false)
+  const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', onConfirm: null })
 
   useEffect(() => {
     getLigas(equipoId).then(data => {
@@ -47,15 +49,20 @@ function LigaSection({ equipoId, esEntrenador }) {
     if (data.length > 0) setLigaActiva(data[data.length - 1])
   }
 
-  async function handleEliminarLiga() {
-    if (!confirm('¿Eliminar esta liga y todos sus datos?')) return
-    await eliminarLiga(ligaActiva.id)
-    const data = await getLigas(equipoId)
-    setLigas(data)
-    setLigaActiva(data.length > 0 ? data[0] : null)
-    setPartidos([])
-    setStats(null)
-    setClasificacion([])
+  function handleEliminarLiga() {
+    setModal({
+      visible: true, titulo: 'Eliminar liga', mensaje: '¿Eliminar esta liga y todos sus datos?', tipo: 'danger',
+      onConfirm: async () => {
+        setModal(m => ({ ...m, visible: false }))
+        await eliminarLiga(ligaActiva.id)
+        const data = await getLigas(equipoId)
+        setLigas(data)
+        setLigaActiva(data.length > 0 ? data[0] : null)
+        setPartidos([])
+        setStats(null)
+        setClasificacion([])
+      }
+    })
   }
 
   async function handleAddPartido(e) {
@@ -73,10 +80,15 @@ function LigaSection({ equipoId, esEntrenador }) {
     recargar()
   }
 
-  async function handleEliminarPartido(pid) {
-    if (!confirm('¿Eliminar este partido?')) return
-    await eliminarPartido(pid)
-    recargar()
+  function handleEliminarPartido(pid) {
+    setModal({
+      visible: true, titulo: 'Eliminar partido', mensaje: '¿Eliminar este partido?', tipo: 'danger',
+      onConfirm: async () => {
+        setModal(m => ({ ...m, visible: false }))
+        await eliminarPartido(pid)
+        recargar()
+      }
+    })
   }
 
   async function handleAddEquipo(e) {
@@ -98,10 +110,15 @@ function LigaSection({ equipoId, esEntrenador }) {
     recargar()
   }
 
-  async function handleEliminarEquipo(cid) {
-    if (!confirm('¿Quitar este equipo de la clasificación?')) return
-    await eliminarClasificacion(cid)
-    recargar()
+  function handleEliminarEquipo(cid) {
+    setModal({
+      visible: true, titulo: 'Eliminar equipo', mensaje: '¿Quitar este equipo de la clasificación?', tipo: 'danger',
+      onConfirm: async () => {
+        setModal(m => ({ ...m, visible: false }))
+        await eliminarClasificacion(cid)
+        recargar()
+      }
+    })
   }
 
   async function handleSincronizar() {
@@ -464,6 +481,14 @@ function LigaSection({ equipoId, esEntrenador }) {
           )}
         </div>
       )}
+      <Modal
+        visible={modal.visible}
+        titulo={modal.titulo}
+        mensaje={modal.mensaje}
+        tipo={modal.tipo}
+        onConfirm={modal.onConfirm}
+        onCancel={() => setModal(m => ({ ...m, visible: false }))}
+      />
     </div>
   )
 }

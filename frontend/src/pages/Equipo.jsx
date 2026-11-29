@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getMensajes, enviarMensaje, setCapitan, setResultado, getUser } from '../api'
 import LigaSection from '../components/LigaSection'
+import Modal from '../components/Modal'
 import DEPORTES from '../deportes'
 
 function Equipo() {
@@ -21,6 +22,7 @@ function Equipo() {
   const [mensajes, setMensajes] = useState([])
   const [textoMsg, setTextoMsg] = useState('')
   const [verChat, setVerChat] = useState(false)
+  const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', tipo: 'danger', onConfirm: null, inputPlaceholder: '' })
 
   useEffect(() => {
     getEquipo(id).then(setEquipo)
@@ -35,12 +37,17 @@ function Equipo() {
     getEquipo(id).then(setEquipo)
   }
 
-  async function handleResultado(e, convId) {
+  function handleResultado(e, convId) {
     e.stopPropagation()
-    const res = prompt('Introduce el resultado (ej: 3-1)')
-    if (res === null) return
-    await setResultado(convId, res)
-    getConvocatorias(id).then(setConvocatorias)
+    setModal({
+      visible: true, titulo: 'Resultado', mensaje: 'Introduce el resultado del partido', tipo: 'prompt', inputPlaceholder: 'Ej: 3-1',
+      onConfirm: async (valor) => {
+        setModal(m => ({ ...m, visible: false }))
+        if (!valor) return
+        await setResultado(convId, valor)
+        getConvocatorias(id).then(setConvocatorias)
+      }
+    })
   }
 
   async function handleEnviarMsg(e) {
@@ -61,10 +68,15 @@ function Equipo() {
     getEquipo(id).then(setEquipo)
   }
 
-  async function handleRemoveJugador(jugadorId) {
-    if (!confirm('¿Eliminar este jugador del equipo?')) return
-    await removeJugador(id, jugadorId)
-    getEquipo(id).then(setEquipo)
+  function handleRemoveJugador(jugadorId) {
+    setModal({
+      visible: true, titulo: 'Eliminar jugador', mensaje: '¿Eliminar este jugador del equipo?', tipo: 'danger',
+      onConfirm: async () => {
+        setModal(m => ({ ...m, visible: false }))
+        await removeJugador(id, jugadorId)
+        getEquipo(id).then(setEquipo)
+      }
+    })
   }
 
   async function handleEditar(e) {
@@ -88,11 +100,16 @@ function Equipo() {
     getConvocatorias(id).then(setConvocatorias)
   }
 
-  async function handleEliminarConv(e, convId) {
+  function handleEliminarConv(e, convId) {
     e.stopPropagation()
-    if (!confirm('¿Eliminar esta convocatoria?')) return
-    await eliminarConvocatoria(convId)
-    getConvocatorias(id).then(setConvocatorias)
+    setModal({
+      visible: true, titulo: 'Eliminar convocatoria', mensaje: '¿Eliminar esta convocatoria?', tipo: 'danger',
+      onConfirm: async () => {
+        setModal(m => ({ ...m, visible: false }))
+        await eliminarConvocatoria(convId)
+        getConvocatorias(id).then(setConvocatorias)
+      }
+    })
   }
 
   function formatFecha(fecha) {
@@ -343,6 +360,16 @@ function Equipo() {
           </div>
         )}
       </div>
+
+      <Modal
+        visible={modal.visible}
+        titulo={modal.titulo}
+        mensaje={modal.mensaje}
+        tipo={modal.tipo}
+        inputPlaceholder={modal.inputPlaceholder}
+        onConfirm={modal.onConfirm}
+        onCancel={() => setModal(m => ({ ...m, visible: false }))}
+      />
     </div>
   )
 }

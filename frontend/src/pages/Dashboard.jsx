@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getEquipos, crearEquipo, eliminarEquipo, getUser } from '../api'
 import DEPORTES from '../deportes'
+import Modal from '../components/Modal'
 
 function Dashboard() {
   const [equipos, setEquipos] = useState([])
@@ -9,6 +10,7 @@ function Dashboard() {
   const [deporte, setDeporte] = useState('futbol')
   const [creando, setCreando] = useState(false)
   const [cargando, setCargando] = useState(true)
+  const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', onConfirm: null })
   const navigate = useNavigate()
   const user = getUser()
 
@@ -25,11 +27,16 @@ function Dashboard() {
     getEquipos().then(setEquipos)
   }
 
-  async function handleEliminar(e, id) {
+  function handleEliminar(e, equipoId) {
     e.stopPropagation()
-    if (!confirm('¿Estás seguro de que quieres eliminar este equipo?')) return
-    await eliminarEquipo(id)
-    getEquipos().then(setEquipos)
+    setModal({
+      visible: true, titulo: 'Eliminar equipo', mensaje: '¿Estás seguro de que quieres eliminar este equipo?', tipo: 'danger',
+      onConfirm: async () => {
+        setModal(m => ({ ...m, visible: false }))
+        await eliminarEquipo(equipoId)
+        getEquipos().then(setEquipos)
+      }
+    })
   }
 
   const hora = new Date().getHours()
@@ -132,6 +139,15 @@ function Dashboard() {
           )}
         </div>
       )}
+
+      <Modal
+        visible={modal.visible}
+        titulo={modal.titulo}
+        mensaje={modal.mensaje}
+        tipo={modal.tipo}
+        onConfirm={modal.onConfirm}
+        onCancel={() => setModal(m => ({ ...m, visible: false }))}
+      />
     </div>
   )
 }
