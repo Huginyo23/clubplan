@@ -1239,6 +1239,428 @@ input, textarea, select { caret-color: var(--primary); }
   justify-content: flex-end;
 }
 
+.conv-detalle-respuesta {
+  margin-bottom: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.conv-detalle-estado {
+  margin-bottom: 16px;
+}
+
+.conv-detalle-botones {
+  display: flex;
+  gap: 10px;
+}
+
+.asist-grupo {
+  margin-bottom: 20px;
+}
+
+.asist-grupo-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.asist-card {
+  padding: 12px 20px;
+  margin-bottom: 6px;
+}
+
+.asist-card .jugador-row {
+  border-bottom: none;
+  padding: 0;
+}
+
+.asist-nombre {
+  font-weight: 600;
+}
+
+.liga-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.liga-header {
+  padding: 16px;
+  background: var(--fondo);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  border: 1px solid var(--borde);
+}
+
+.liga-header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.liga-header-name {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.liga-header-meta {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+
+.liga-tab-bar {
+  display: flex;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+}
+
+.liga-tab-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 200ms var(--ease-out);
+}
+
+.liga-tab-btn-active {
+  background: var(--primary);
+  color: white;
+}
+
+.liga-tab-btn-inactive {
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.liga-sync-row {
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.liga-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.liga-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 500px;
+}
+
+.liga-table th {
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--borde);
+}
+
+.liga-table td {
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--borde);
+}
+
+.liga-table .col-pos { font-weight: 800; color: var(--texto-suave); }
+.liga-table .col-name { text-align: left; font-weight: 600; }
+.liga-table .col-pts { font-weight: 800; color: var(--primary); }
+
+.liga-propio-dot {
+  color: var(--primary);
+  margin-right: 4px;
+}
+
+.liga-delete-cell {
+  background: none;
+  border: none;
+  color: var(--rojo);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 2px;
+}
+
+.liga-empty {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 16px;
+}
+
+.liga-ultimos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.liga-ultimos-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.liga-ultimos-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.liga-resultado-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.liga-btn-full {
+  width: 100%;
+  padding: 10px;
+  font-size: 0.85rem;
+}
+
+.liga-form {
+  padding: 14px;
+  background: var(--fondo);
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+}
+
+.liga-form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.liga-form-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.liga-form-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.liga-form-grid-pos {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.liga-form-grid-jornada {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.liga-form label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.liga-form .liga-form-label-xs {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.liga-form input[type="text"],
+.liga-form input[type="number"],
+.liga-form input[type="datetime-local"] {
+  width: 100%;
+  padding: 8px;
+  border: 2px solid var(--borde);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.liga-form input[type="number"].input-center {
+  text-align: center;
+  padding: 6px;
+}
+
+.liga-form-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.liga-form-check label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.liga-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.liga-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.liga-stat-box {
+  text-align: center;
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--blanco);
+  color: var(--texto);
+}
+
+.liga-stat-box-highlight {
+  background: var(--primary);
+  color: white;
+}
+
+.liga-stat-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  opacity: 0.7;
+  text-transform: uppercase;
+}
+
+.liga-stat-value {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.liga-resultados-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.liga-resultados-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.liga-partido-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+.liga-partido-jornada {
+  min-width: 28px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.liga-partido-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.liga-partido-rival {
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liga-partido-fecha {
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+.liga-partido-score {
+  font-weight: 800;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.liga-crear-section {
+  margin-top: 12px;
+}
+
+.navbar-logo {
+  cursor: pointer;
+}
+
+.navbar-notif {
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.navbar-user-link {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255,255,255,0.15);
+}
+
+.navbar-avatar-placeholder {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .liga-form-grid-2 { grid-template-columns: 1fr; }
+  .liga-form-grid-3 { grid-template-columns: 1fr; }
+  .liga-stats-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
 .chat-time {
   font-size: 0.65rem;
   opacity: 0.6;

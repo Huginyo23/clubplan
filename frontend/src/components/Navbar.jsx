@@ -33,13 +33,13 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <h1 style={{ cursor: 'pointer' }} onClick={() => navegar('/')}>ClubPlan</h1>
+      <h1 className="navbar-logo" onClick={() => navegar('/')}>ClubPlan</h1>
       <button className="navbar-menu-btn" onClick={() => setMenuAbierto(!menuAbierto)}>
         {menuAbierto ? '✕' : '☰'}
       </button>
       <div className={'navbar-right' + (menuAbierto ? ' open' : '')}>
         {pendientes > 0 && (
-          <span className="notif-badge" style={{ cursor: 'pointer', fontSize: '1.1rem' }} onClick={() => navegar('/')}>
+          <span className="notif-badge navbar-notif" onClick={() => navegar('/')}>
             &#128276;
             <span className="badge-count">{pendientes}</span>
           </span>
@@ -47,11 +47,11 @@ function Navbar() {
         <button className="theme-toggle" onClick={() => setDark(!dark)}>
           {dark ? '☀️' : '🌙'}
         </button>
-        <span className="navbar-user" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => navegar('/perfil')}>
+        <span className="navbar-user navbar-user-link" onClick={() => navegar('/perfil')}>
           {user?.foto ? (
-            <img src={user.foto} alt="" style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover', border: '2px solid rgba(255,255,255,0.15)' }} />
+            <img src={user.foto} alt="" className="navbar-avatar-img" />
           ) : (
-            <span style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary), var(--primary-light))', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.72rem', fontWeight: '700' }}>
+            <span className="navbar-avatar-placeholder">
               {user?.nombre?.charAt(0).toUpperCase()}
             </span>
           )}

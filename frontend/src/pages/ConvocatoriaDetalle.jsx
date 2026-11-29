@@ -49,21 +49,21 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
 
   return (
     <div className="container">
-      <button onClick={() => navigate(-1)} className="btn btn-outline" style={{ marginBottom: '16px', padding: '8px 16px', fontSize: '0.85rem' }}>
+      <button onClick={() => navigate(-1)} className="btn btn-outline btn-back">
         &larr; Volver
       </button>
 
       <div className="flex-between">
-        <div className="page-header" style={{ marginBottom: '0' }}>
+        <div className="page-header" style={{ marginBottom: 0 }}>
           <h2>Asistencia</h2>
           <p>{asistencias.length} jugadores convocados</p>
         </div>
-        <button className="btn btn-outline" onClick={exportarPDF} style={{ padding: '8px 16px', fontSize: '0.85rem' }}>
+        <button className="btn btn-outline btn-sm" onClick={exportarPDF}>
           &#128196; Exportar PDF
         </button>
       </div>
 
-      <div className="stat-cards" style={{ marginBottom: '24px' }}>
+      <div className="stat-cards">
         <div className="stat-card stagger-item">
           <div className="stat-number" style={{ color: 'var(--accent)' }}>{confirmados.length}</div>
           <p>Confirmados</p>
@@ -79,12 +79,12 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
       </div>
 
       {miAsistencia && (
-        <div className="card" style={{ marginBottom: '24px' }}>
-          <h3 style={{ marginBottom: '12px', fontSize: '1rem', fontWeight: '700' }}>Tu respuesta</h3>
-          <p style={{ marginBottom: '16px' }}>
+        <div className="card section-card">
+          <h3 className="conv-detalle-respuesta">Tu respuesta</h3>
+          <p className="conv-detalle-estado">
             Estado actual: <span className={'badge badge-' + miAsistencia.estado.toLowerCase()}>{miAsistencia.estado}</span>
           </p>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div className="conv-detalle-botones">
             <button className="btn btn-accent" onClick={() => handleConfirmar('CONFIRMADO')}>Confirmar asistencia</button>
             <button className="btn btn-danger" onClick={() => handleConfirmar('RECHAZADO')}>No puedo ir</button>
           </div>
@@ -92,14 +92,14 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
       )}
 
       {confirmados.length > 0 && (
-        <div style={{ marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '10px', color: 'var(--accent)' }}>Confirmados ({confirmados.length})</h3>
+        <div className="asist-grupo">
+          <h3 className="asist-grupo-titulo" style={{ color: 'var(--accent)' }}>Confirmados ({confirmados.length})</h3>
           {confirmados.map((a, i) => (
-            <div key={a.id} className="card stagger-item" style={{ padding: '12px 20px', marginBottom: '6px', animationDelay: `${i * 40}ms` }}>
-              <div className="jugador-row" style={{ borderBottom: 'none', padding: 0 }}>
+            <div key={a.id} className="card stagger-item asist-card" style={{ animationDelay: `${i * 40}ms` }}>
+              <div className="jugador-row">
                 <div className="jugador-info">
                   <div className="jugador-avatar">{a.jugador.nombre.charAt(0).toUpperCase()}</div>
-                  <span style={{ fontWeight: '600' }}>{a.jugador.nombre}</span>
+                  <span className="asist-nombre">{a.jugador.nombre}</span>
                 </div>
                 <span className="badge badge-confirmado">CONFIRMADO</span>
               </div>
@@ -109,14 +109,14 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
       )}
 
       {pendientesL.length > 0 && (
-        <div style={{ marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '10px', color: 'var(--amarillo)' }}>Pendientes ({pendientesL.length})</h3>
+        <div className="asist-grupo">
+          <h3 className="asist-grupo-titulo" style={{ color: 'var(--amarillo)' }}>Pendientes ({pendientesL.length})</h3>
           {pendientesL.map((a, i) => (
-            <div key={a.id} className="card stagger-item" style={{ padding: '12px 20px', marginBottom: '6px', animationDelay: `${i * 40}ms` }}>
-              <div className="jugador-row" style={{ borderBottom: 'none', padding: 0 }}>
+            <div key={a.id} className="card stagger-item asist-card" style={{ animationDelay: `${i * 40}ms` }}>
+              <div className="jugador-row">
                 <div className="jugador-info">
                   <div className="jugador-avatar">{a.jugador.nombre.charAt(0).toUpperCase()}</div>
-                  <span style={{ fontWeight: '600' }}>{a.jugador.nombre}</span>
+                  <span className="asist-nombre">{a.jugador.nombre}</span>
                 </div>
                 <span className="badge badge-pendiente">PENDIENTE</span>
               </div>
@@ -126,14 +126,14 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
       )}
 
       {rechazados.length > 0 && (
-        <div style={{ marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '10px', color: 'var(--rojo)' }}>No van ({rechazados.length})</h3>
+        <div className="asist-grupo">
+          <h3 className="asist-grupo-titulo" style={{ color: 'var(--rojo)' }}>No van ({rechazados.length})</h3>
           {rechazados.map((a, i) => (
-            <div key={a.id} className="card stagger-item" style={{ padding: '12px 20px', marginBottom: '6px', animationDelay: `${i * 40}ms` }}>
-              <div className="jugador-row" style={{ borderBottom: 'none', padding: 0 }}>
+            <div key={a.id} className="card stagger-item asist-card" style={{ animationDelay: `${i * 40}ms` }}>
+              <div className="jugador-row">
                 <div className="jugador-info">
                   <div className="jugador-avatar">{a.jugador.nombre.charAt(0).toUpperCase()}</div>
-                  <span style={{ fontWeight: '600' }}>{a.jugador.nombre}</span>
+                  <span className="asist-nombre">{a.jugador.nombre}</span>
                 </div>
                 <span className="badge badge-rechazado">RECHAZADO</span>
               </div>
