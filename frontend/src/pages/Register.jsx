@@ -146,43 +146,54 @@ function Register() {
       ))}
 
       <div className="login-card" ref={cardRef}>
-        <div className="login-logo" title="Gestión deportiva">ClubPlan</div>
-        <h2>Crear cuenta</h2>
-        <p className="login-subtitle">Únete a tu equipo</p>
-        {error && <p className="error">{error}</p>}
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Nombre</label>
-            <input value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Tu nombre" required />
+        <div className="login-card-header">
+          <div className="login-logo-circle">
+            <img
+              src="/logo.webp"
+              alt="ClubPlan"
+              className={loading ? 'login-logo-spin' : ''}
+              style={{ width: '48px', height: '48px', objectFit: 'contain' }}
+            />
           </div>
-          <div className="form-group">
-            <label>Email</label>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" required />
-          </div>
-          <div className="form-group">
-            <label>Contraseña</label>
-            <div style={{ position: 'relative' }}>
-              <input type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Tu contraseña" required />
-              <button type="button" onClick={() => setShowPass(!showPass)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--texto-suave)', fontSize: '0.85rem', fontWeight: '500' }}>
-                {showPass ? 'Ocultar' : 'Ver'}
-              </button>
+          <div className="login-card-title">Crear cuenta</div>
+          <div className="login-card-tagline">Únete a tu equipo</div>
+        </div>
+        <div className="login-card-body">
+          {error && <p className="error">{error}</p>}
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Nombre</label>
+              <input value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Tu nombre" required />
             </div>
-          </div>
-          <div className="form-group">
-            <label>Rol</label>
-            <select value={rol} onChange={e => setRol(e.target.value)}>
-              <option value="ENTRENADOR">Entrenador</option>
-              <option value="JUGADOR">Jugador</option>
-            </select>
-          </div>
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '14px' }} disabled={loading}>
-            {loading ? 'Creando cuenta...' : <>Registrarme <span style={{ marginLeft: '6px' }}>&rarr;</span></>}
-          </button>
-        </form>
-        <div style={{ borderTop: '1px solid var(--borde)', margin: '20px 0' }} />
-        <p style={{ textAlign: 'center', fontSize: '0.9rem', color: 'var(--texto-suave)' }}>
-          ¿Ya tienes cuenta? <Link to="/login" style={{ color: 'var(--primary)', fontWeight: '600', textDecoration: 'none' }}>Inicia sesión</Link>
-        </p>
+            <div className="form-group">
+              <label>Email</label>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" required />
+            </div>
+            <div className="form-group">
+              <label>Contraseña</label>
+              <div className="pass-wrap">
+                <input type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Tu contraseña" required />
+                <button type="button" className="pass-toggle" onClick={() => setShowPass(!showPass)}>
+                  {showPass ? 'Ocultar' : 'Ver'}
+                </button>
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Rol</label>
+              <select value={rol} onChange={e => setRol(e.target.value)}>
+                <option value="ENTRENADOR">Entrenador</option>
+                <option value="JUGADOR">Jugador</option>
+              </select>
+            </div>
+            <button type="submit" className="btn btn-login" disabled={loading}>
+              {loading ? 'Creando cuenta...' : 'Registrarme'}
+            </button>
+          </form>
+          <div className="login-divider"><span>o</span></div>
+          <p className="login-register">
+            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+          </p>
+        </div>
       </div>
     </div>
   )
