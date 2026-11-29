@@ -37,17 +37,15 @@ function Dashboard() {
 
   return (
     <div className="container">
-      <div style={{ marginBottom: '28px', padding: '28px', borderRadius: '20px', background: 'linear-gradient(135deg, var(--primary), var(--primary-dark))', color: 'white', boxShadow: '0 8px 32px rgba(108,92,231,0.25)' }}>
-        <p style={{ opacity: 0.8, fontSize: '0.9rem', marginBottom: '4px' }}>{saludo}</p>
-        <h2 style={{ fontSize: '1.8rem', fontWeight: '800', letterSpacing: '-0.5px' }}>
-          {user?.nombre || 'Usuario'}
-        </h2>
-        <p style={{ opacity: 0.7, fontSize: '0.85rem', marginTop: '4px' }}>
+      <div className="hero-banner">
+        <p className="hero-saludo">{saludo}</p>
+        <h2 className="hero-nombre">{user?.nombre || 'Usuario'}</h2>
+        <p className="hero-info">
           {equipos.length} {equipos.length === 1 ? 'equipo' : 'equipos'} &middot; {equipos.reduce((acc, e) => acc + (e.jugadores?.length || 0), 0)} jugadores
         </p>
       </div>
 
-      <div className="stat-cards" style={{ marginBottom: '24px' }}>
+      <div className="stat-cards">
         <div className="stat-card stagger-item">
           <div className="stat-number" style={{ color: 'var(--primary)' }}>{equipos.length}</div>
           <p>{equipos.length === 1 ? 'Equipo' : 'Equipos'}</p>
@@ -67,40 +65,30 @@ function Dashboard() {
       </div>
 
       <div style={{ marginBottom: '24px' }}>
-        <button className="btn btn-outline" onClick={() => navigate('/calendario')} style={{ padding: '10px 20px' }}>
+        <button className="btn btn-outline" onClick={() => navigate('/calendario')}>
           &#128197; Ver calendario
         </button>
       </div>
 
       <div className="flex-between">
-        <h3 style={{ fontSize: '1.15rem', fontWeight: '700' }}>Mis equipos</h3>
+        <h3 className="section-title">Mis equipos</h3>
         {user?.rol === 'ENTRENADOR' && (
-          <button className="btn btn-primary" onClick={() => setCreando(!creando)} style={{ padding: '9px 18px', fontSize: '0.85rem' }}>
+          <button className="btn btn-primary btn-sm" onClick={() => setCreando(!creando)}>
             {creando ? 'Cancelar' : '+ Nuevo equipo'}
           </button>
         )}
       </div>
 
       {creando && (
-        <form onSubmit={handleCrear} className="card" style={{ marginTop: '12px', animation: 'fadeUp 200ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
-          <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
-            <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.82rem' }}>Nombre del equipo</label>
-              <input
-                placeholder="Ej: Juvenil A"
-                value={nombre}
-                onChange={e => setNombre(e.target.value)}
-                required
-                style={{ width: '100%', padding: '11px 14px', border: '1.5px solid var(--borde)', borderRadius: '10px', fontSize: '0.92rem', fontFamily: 'inherit', background: 'var(--blanco)', color: 'var(--texto)' }}
-              />
+        <form onSubmit={handleCrear} className="card crear-form">
+          <div className="crear-form-row">
+            <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+              <label>Nombre del equipo</label>
+              <input placeholder="Ej: Juvenil A" value={nombre} onChange={e => setNombre(e.target.value)} required />
             </div>
-            <div style={{ width: '170px' }}>
-              <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.82rem' }}>Deporte</label>
-              <select
-                value={deporte}
-                onChange={e => setDeporte(e.target.value)}
-                style={{ width: '100%', padding: '11px 14px', border: '1.5px solid var(--borde)', borderRadius: '10px', fontSize: '0.92rem', fontFamily: 'inherit', background: 'var(--blanco)', color: 'var(--texto)' }}
-              >
+            <div className="form-group crear-form-deporte" style={{ marginBottom: 0 }}>
+              <label>Deporte</label>
+              <select value={deporte} onChange={e => setDeporte(e.target.value)}>
                 {Object.entries(DEPORTES).map(([key, d]) => (
                   <option key={key} value={key}>{d.emoji} {d.nombre}</option>
                 ))}
@@ -116,21 +104,17 @@ function Dashboard() {
       <div className="grid" style={{ marginTop: '14px' }}>
         {!cargando && equipos.map((equipo, i) => (
           <div key={equipo.id} className="card card-clickable stagger-item" onClick={() => navigate('/equipo/' + equipo.id)} style={{ position: 'relative', animationDelay: `${i * 50}ms` }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-              <div className="card-icon card-icon-purple" style={{ fontSize: '1.4rem', flexShrink: 0 }}>
+            <div className="equipo-card-layout">
+              <div className="card-icon card-icon-purple">
                 {DEPORTES[equipo.deporte]?.emoji || DEPORTES.futbol.emoji}
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <h3 style={{ fontSize: '1.05rem' }}>{equipo.nombre}</h3>
-                <p style={{ fontSize: '0.82rem' }}>{DEPORTES[equipo.deporte]?.nombre || 'Fútbol'} &middot; {equipo.jugadores?.length || 0} jugadores</p>
+              <div className="equipo-card-info">
+                <h3>{equipo.nombre}</h3>
+                <p>{DEPORTES[equipo.deporte]?.nombre || 'Fútbol'} &middot; {equipo.jugadores?.length || 0} jugadores</p>
               </div>
             </div>
             {user?.rol === 'ENTRENADOR' && equipo.entrenador?.id === user?.id && (
-              <button
-                className="btn btn-danger"
-                style={{ position: 'absolute', top: '12px', right: '12px', padding: '5px 10px', fontSize: '0.72rem' }}
-                onClick={e => handleEliminar(e, equipo.id)}
-              >
+              <button className="btn btn-danger btn-corner" onClick={e => handleEliminar(e, equipo.id)}>
                 Eliminar
               </button>
             )}
@@ -142,7 +126,7 @@ function Dashboard() {
           <div className="empty-icon">&#9917;</div>
           <p>No tienes equipos todavía</p>
           {user?.rol === 'ENTRENADOR' && (
-            <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={() => setCreando(true)}>
+            <button className="btn btn-primary" onClick={() => setCreando(true)} style={{ marginTop: '16px' }}>
               Crear mi primer equipo
             </button>
           )}

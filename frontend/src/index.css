@@ -598,6 +598,240 @@ input, textarea, select { caret-color: var(--primary); }
   position: relative;
 }
 
+.btn-back {
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+
+.btn-full {
+  width: 100%;
+  padding: 14px;
+}
+
+.hero-banner {
+  margin-bottom: 28px;
+  padding: 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: 0 8px 32px rgba(108,92,231,0.25);
+}
+
+.hero-banner-center {
+  text-align: center;
+  padding: 32px;
+}
+
+.hero-saludo {
+  opacity: 0.8;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.hero-nombre {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.hero-info {
+  opacity: 0.7;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+.section-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.crear-form {
+  margin-top: 12px;
+  animation: fadeUp 200ms var(--ease-out);
+}
+
+.crear-form-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.crear-form-deporte {
+  width: 170px;
+}
+
+.equipo-card-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.equipo-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-corner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+}
+
+.perfil-avatar-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.perfil-avatar-img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255,255,255,0.3);
+}
+
+.perfil-avatar-placeholder {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  border: 3px solid rgba(255,255,255,0.3);
+}
+
+.perfil-avatar-edit {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: white;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.perfil-nombre {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.perfil-email {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.perfil-rol {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.perfil-mensaje {
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.hint {
+  color: var(--texto-suave);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.input-disabled {
+  opacity: 0.6;
+}
+
+.calendario-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.calendario-mes {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.calendario-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendario-dia-header {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  padding: 8px 0;
+  text-transform: uppercase;
+}
+
+.calendario-celda {
+  min-height: 70px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+}
+
+.calendario-celda-hoy {
+  border: 2px solid var(--primary);
+  background: rgba(108, 92, 231, 0.05);
+}
+
+.calendario-dia-num {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texto);
+  margin-bottom: 2px;
+}
+
+.calendario-dia-num-hoy {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.calendario-evento {
+  font-size: 0.65rem;
+  background: var(--primary);
+  color: white;
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin-bottom: 2px;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .loading-state {
   text-align: center;
   padding: 48px 20px;
@@ -728,6 +962,12 @@ input, textarea, select { caret-color: var(--primary); }
   .flex-between { flex-wrap: wrap; }
   .login-card-header { padding: 28px 24px 20px; }
   .login-card-body { padding: 24px 24px 28px; }
+  .hero-banner { padding: 20px; }
+  .hero-banner-center { padding: 24px; }
+  .hero-nombre { font-size: 1.4rem; }
+  .crear-form-row { flex-direction: column; }
+  .crear-form-deporte { width: 100%; }
+  .calendario-celda { min-height: 50px; }
 }
 
 .stagger-item {
