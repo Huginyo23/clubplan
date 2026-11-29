@@ -23,12 +23,21 @@ function Equipo() {
   const [textoMsg, setTextoMsg] = useState('')
   const [verChat, setVerChat] = useState(false)
   const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', tipo: 'danger', onConfirm: null, inputPlaceholder: '' })
+  const [cargando, setCargando] = useState(true)
+  const [aviso, setAviso] = useState('')
+
+  function mostrarAviso(texto) {
+    setAviso(texto)
+    setTimeout(() => setAviso(''), 3000)
+  }
 
   useEffect(() => {
-    getEquipo(id).then(setEquipo)
-    getConvocatorias(id).then(setConvocatorias)
-    getEstadisticas(id).then(setStats)
-    getMensajes(id).then(setMensajes)
+    Promise.all([
+      getEquipo(id).then(setEquipo),
+      getConvocatorias(id).then(setConvocatorias),
+      getEstadisticas(id).then(setStats),
+      getMensajes(id).then(setMensajes),
+    ]).then(() => setCargando(false))
   }, [id])
 
   async function handleCapitan(jugadorId) {
@@ -56,6 +65,7 @@ function Equipo() {
     await enviarMensaje(id, textoMsg)
     setTextoMsg('')
     getMensajes(id).then(setMensajes)
+    mostrarAviso('Mensaje enviado')
   }
 
   const esEntrenador = equipo?.entrenador?.id === user?.id
@@ -63,9 +73,11 @@ function Equipo() {
 
   async function handleAddJugador(e) {
     e.preventDefault()
-    await addJugador(id, emailJugador)
+    const res = await addJugador(id, emailJugador)
+    if (res?.error) { mostrarAviso(res.error); return }
     setEmailJugador('')
     getEquipo(id).then(setEquipo)
+    mostrarAviso('Jugador añadido')
   }
 
   function handleRemoveJugador(jugadorId) {
@@ -84,6 +96,7 @@ function Equipo() {
     await editarEquipo(id, editNombre, editDeporte)
     setEditando(false)
     getEquipo(id).then(setEquipo)
+    mostrarAviso('Equipo actualizado')
   }
 
   function abrirEditar() {
@@ -98,6 +111,7 @@ function Equipo() {
     setFormConv({ titulo: '', descripcion: '', fecha: '', lugar: '' })
     setCreando(false)
     getConvocatorias(id).then(setConvocatorias)
+    mostrarAviso('Convocatoria creada')
   }
 
   function handleEliminarConv(e, convId) {
@@ -119,13 +133,16 @@ function Equipo() {
     return { dia, hora }
   }
 
-  if (!equipo) return <div className="container"><p>Cargando...</p></div>
+  if (cargando) return <div className="container"><div className="loading-state">Cargando equipo...</div></div>
+  if (!equipo) return <div className="container"><div className="loading-state">Equipo no encontrado</div></div>
 
   return (
     <div className="container">
       <button onClick={() => navigate('/')} className="btn btn-outline btn-back">
         &larr; Volver
       </button>
+
+      {aviso && <div className="aviso-toast">{aviso}</div>}
 
       <div className="equipo-hero">
         <div className="equipo-hero-emoji">{dep.emoji}</div>

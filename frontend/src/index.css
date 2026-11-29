@@ -1239,6 +1239,22 @@ input, textarea, select { caret-color: var(--primary); }
   justify-content: flex-end;
 }
 
+.aviso-toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
 .conv-detalle-respuesta {
   margin-bottom: 12px;
   font-size: 1rem;

@@ -26,13 +26,26 @@ async function request(url, options = {}) {
   const headers = { 'Content-Type': 'application/json' }
   if (token) headers['Authorization'] = `Bearer ${token}`
 
-  const res = await fetch(API + url, { ...options, headers })
-  if (res.status === 401) {
-    removeToken()
-    window.location.href = '/login'
-    return
+  try {
+    const res = await fetch(API + url, { ...options, headers })
+    if (res.status === 401) {
+      removeToken()
+      window.location.href = '/login'
+      return null
+    }
+    if (res.status === 204 || res.headers.get('content-length') === '0') return null
+    if (!res.ok) {
+      const text = await res.text()
+      let msg = 'Error del servidor'
+      try { msg = JSON.parse(text).mensaje || JSON.parse(text).message || msg } catch {}
+      return { error: msg }
+    }
+    const text = await res.text()
+    if (!text) return null
+    return JSON.parse(text)
+  } catch {
+    return { error: 'No se pudo conectar con el servidor' }
   }
-  return res.json()
 }
 
 export function login(email, password) {

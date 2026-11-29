@@ -11,20 +11,28 @@ function Dashboard() {
   const [creando, setCreando] = useState(false)
   const [cargando, setCargando] = useState(true)
   const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', onConfirm: null })
+  const [aviso, setAviso] = useState('')
   const navigate = useNavigate()
   const user = getUser()
 
+  function mostrarAviso(msg) {
+    setAviso(msg)
+    setTimeout(() => setAviso(''), 2500)
+  }
+
   useEffect(() => {
-    getEquipos().then(data => { setEquipos(data); setCargando(false) })
+    getEquipos().then(data => { if (Array.isArray(data)) setEquipos(data); setCargando(false) })
   }, [])
 
   async function handleCrear(e) {
     e.preventDefault()
-    await crearEquipo(nombre, deporte)
+    const res = await crearEquipo(nombre, deporte)
+    if (res?.error) { mostrarAviso(res.error); return }
     setNombre('')
     setDeporte('futbol')
     setCreando(false)
-    getEquipos().then(setEquipos)
+    getEquipos().then(data => { if (Array.isArray(data)) setEquipos(data) })
+    mostrarAviso('Equipo creado')
   }
 
   function handleEliminar(e, equipoId) {
@@ -33,8 +41,10 @@ function Dashboard() {
       visible: true, titulo: 'Eliminar equipo', mensaje: '¿Estás seguro de que quieres eliminar este equipo?', tipo: 'danger',
       onConfirm: async () => {
         setModal(m => ({ ...m, visible: false }))
-        await eliminarEquipo(equipoId)
-        getEquipos().then(setEquipos)
+        const res = await eliminarEquipo(equipoId)
+        if (res?.error) { mostrarAviso(res.error); return }
+        getEquipos().then(data => { if (Array.isArray(data)) setEquipos(data) })
+        mostrarAviso('Equipo eliminado')
       }
     })
   }
@@ -44,6 +54,7 @@ function Dashboard() {
 
   return (
     <div className="container">
+      {aviso && <div className="aviso-toast">{aviso}</div>}
       <div className="hero-banner">
         <p className="hero-saludo">{saludo}</p>
         <h2 className="hero-nombre">{user?.nombre || 'Usuario'}</h2>

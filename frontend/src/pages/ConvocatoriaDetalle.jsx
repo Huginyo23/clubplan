@@ -8,15 +8,27 @@ function ConvocatoriaDetalle() {
   const user = getUser()
   const [asistencias, setAsistencias] = useState([])
   const [info, setInfo] = useState(null)
+  const [cargando, setCargando] = useState(true)
+  const [aviso, setAviso] = useState('')
+
+  function mostrarAviso(msg) {
+    setAviso(msg)
+    setTimeout(() => setAviso(''), 2500)
+  }
 
   useEffect(() => {
-    getAsistencia(id).then(setAsistencias)
-    getConvocatoriaInfo(id).then(setInfo)
+    Promise.all([getAsistencia(id), getConvocatoriaInfo(id)]).then(([asist, inf]) => {
+      if (asist && !asist.error) setAsistencias(asist)
+      if (inf && !inf.error) setInfo(inf)
+      setCargando(false)
+    })
   }, [id])
 
   async function handleConfirmar(estado) {
-    await confirmarAsistencia(id, estado)
+    const res = await confirmarAsistencia(id, estado)
+    if (res?.error) { mostrarAviso(res.error); return }
     getAsistencia(id).then(setAsistencias)
+    mostrarAviso(estado === 'CONFIRMADO' ? 'Asistencia confirmada' : 'Respuesta guardada')
   }
 
   function exportarPDF() {
@@ -47,8 +59,11 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
   const rechazados = asistencias.filter(a => a.estado === 'RECHAZADO')
   const pendientesL = asistencias.filter(a => a.estado === 'PENDIENTE')
 
+  if (cargando) return <div className="container"><p>Cargando...</p></div>
+
   return (
     <div className="container">
+      {aviso && <div className="aviso-toast">{aviso}</div>}
       <button onClick={() => navigate(-1)} className="btn btn-outline btn-back">
         &larr; Volver
       </button>
