@@ -2,18 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getMensajes, enviarMensaje, setCapitan, setResultado, getUser } from '../api'
 import LigaSection from '../components/LigaSection'
-
-const DEPORTES = {
-  futbol: { nombre: 'Fútbol', emoji: '⚽' },
-  baloncesto: { nombre: 'Baloncesto', emoji: '🏀' },
-  tenis: { nombre: 'Tenis', emoji: '🎾' },
-  voleibol: { nombre: 'Voleibol', emoji: '🏐' },
-  beisbol: { nombre: 'Béisbol', emoji: '⚾' },
-  rugby: { nombre: 'Rugby', emoji: '🏈' },
-  balonmano: { nombre: 'Balonmano', emoji: '🤾' },
-  hockey: { nombre: 'Hockey', emoji: '🏒' },
-  otro: { nombre: 'Otro', emoji: '🏆' },
-}
+import DEPORTES from '../deportes'
 
 function Equipo() {
   const { id } = useParams()

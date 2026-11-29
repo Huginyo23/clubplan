@@ -598,6 +598,13 @@ input, textarea, select { caret-color: var(--primary); }
   position: relative;
 }
 
+.loading-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
 .empty-state {
   text-align: center;
   padding: 56px 20px;

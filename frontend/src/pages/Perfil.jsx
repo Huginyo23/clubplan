@@ -12,6 +12,7 @@ function Perfil() {
   const [showPass, setShowPass] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
     getPerfil().then(data => {
@@ -19,6 +20,7 @@ function Perfil() {
       setEmail(data.email)
       setRol(data.rol)
       setFoto(data.foto || null)
+      setCargando(false)
     })
   }, [])
 
@@ -58,7 +60,9 @@ function Perfil() {
         <h2>Mi perfil</h2>
       </div>
 
-      <div style={{ marginBottom: '24px', padding: '32px', borderRadius: '20px', background: 'linear-gradient(135deg, var(--primary), var(--primary-dark))', color: 'white', boxShadow: '0 8px 32px rgba(108,92,231,0.25)', textAlign: 'center' }}>
+      {cargando && <div className="loading-state">Cargando perfil...</div>}
+
+      {!cargando && <div style={{ marginBottom: '24px', padding: '32px', borderRadius: '20px', background: 'linear-gradient(135deg, var(--primary), var(--primary-dark))', color: 'white', boxShadow: '0 8px 32px rgba(108,92,231,0.25)', textAlign: 'center' }}>
         <div style={{ position: 'relative', display: 'inline-block', marginBottom: '12px' }}>
           {foto ? (
             <img src={foto} alt="Foto" style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', border: '3px solid rgba(255,255,255,0.3)' }} />
@@ -77,9 +81,9 @@ function Perfil() {
         <span style={{ display: 'inline-block', marginTop: '8px', padding: '4px 14px', borderRadius: '20px', background: 'rgba(255,255,255,0.2)', fontSize: '0.72rem', fontWeight: '700', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
           {rol === 'ENTRENADOR' ? 'Entrenador' : 'Jugador'}
         </span>
-      </div>
+      </div>}
 
-      <div className="card">
+      {!cargando && <div className="card">
         {mensaje && <p style={{ color: 'var(--accent)', fontWeight: '600', marginBottom: '16px' }}>{mensaje}</p>}
         <form onSubmit={handleGuardar}>
           <div className="form-group">
@@ -103,7 +107,7 @@ function Perfil() {
             {guardando ? 'Guardando...' : 'Guardar cambios'}
           </button>
         </form>
-      </div>
+      </div>}
     </div>
   )
 }

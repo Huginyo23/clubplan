@@ -1,29 +1,19 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getEquipos, crearEquipo, eliminarEquipo, getUser } from '../api'
-
-const DEPORTES = {
-  futbol: { nombre: 'Fútbol', emoji: '⚽' },
-  baloncesto: { nombre: 'Baloncesto', emoji: '🏀' },
-  tenis: { nombre: 'Tenis', emoji: '🎾' },
-  voleibol: { nombre: 'Voleibol', emoji: '🏐' },
-  beisbol: { nombre: 'Béisbol', emoji: '⚾' },
-  rugby: { nombre: 'Rugby', emoji: '🏈' },
-  balonmano: { nombre: 'Balonmano', emoji: '🤾' },
-  hockey: { nombre: 'Hockey', emoji: '🏒' },
-  otro: { nombre: 'Otro', emoji: '🏆' },
-}
+import DEPORTES from '../deportes'
 
 function Dashboard() {
   const [equipos, setEquipos] = useState([])
   const [nombre, setNombre] = useState('')
   const [deporte, setDeporte] = useState('futbol')
   const [creando, setCreando] = useState(false)
+  const [cargando, setCargando] = useState(true)
   const navigate = useNavigate()
   const user = getUser()
 
   useEffect(() => {
-    getEquipos().then(setEquipos)
+    getEquipos().then(data => { setEquipos(data); setCargando(false) })
   }, [])
 
   async function handleCrear(e) {
@@ -121,8 +111,10 @@ function Dashboard() {
         </form>
       )}
 
+      {cargando && <div className="loading-state">Cargando equipos...</div>}
+
       <div className="grid" style={{ marginTop: '14px' }}>
-        {equipos.map((equipo, i) => (
+        {!cargando && equipos.map((equipo, i) => (
           <div key={equipo.id} className="card card-clickable stagger-item" onClick={() => navigate('/equipo/' + equipo.id)} style={{ position: 'relative', animationDelay: `${i * 50}ms` }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
               <div className="card-icon card-icon-purple" style={{ fontSize: '1.4rem', flexShrink: 0 }}>
@@ -145,7 +137,7 @@ function Dashboard() {
           </div>
         ))}
       </div>
-      {equipos.length === 0 && !creando && (
+      {!cargando && equipos.length === 0 && !creando && (
         <div className="empty-state">
           <div className="empty-icon">&#9917;</div>
           <p>No tienes equipos todavía</p>

@@ -7,9 +7,10 @@ function Calendario() {
   const [convocatorias, setConvocatorias] = useState([])
   const [mes, setMes] = useState(new Date().getMonth())
   const [anio, setAnio] = useState(new Date().getFullYear())
+  const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
-    getTodasConvocatorias().then(setConvocatorias)
+    getTodasConvocatorias().then(data => { setConvocatorias(data); setCargando(false) })
   }, [])
 
   const diasSemana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -54,7 +55,9 @@ function Calendario() {
         <h2>Calendario</h2>
       </div>
 
-      <div className="card">
+      {cargando && <div className="loading-state">Cargando calendario...</div>}
+
+      {!cargando && <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <button className="btn btn-outline" style={{ padding: '6px 14px', fontSize: '0.85rem' }} onClick={mesAnterior}>&larr;</button>
           <h3 style={{ fontSize: '1.2rem', fontWeight: '700' }}>{meses[mes]} {anio}</h3>
@@ -80,7 +83,7 @@ function Calendario() {
             )
           })}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }
