@@ -106,128 +106,111 @@ function Equipo() {
 
   return (
     <div className="container">
-      <button onClick={() => navigate('/')} className="btn btn-outline" style={{ marginBottom: '16px', padding: '8px 16px', fontSize: '0.85rem' }}>
+      <button onClick={() => navigate('/')} className="btn btn-outline btn-back">
         &larr; Volver
       </button>
 
-      <div style={{ marginBottom: '24px', padding: '28px', borderRadius: '20px', background: 'linear-gradient(135deg, var(--primary), var(--primary-dark))', color: 'white', boxShadow: '0 8px 32px rgba(108,92,231,0.25)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-20px', right: '-10px', fontSize: '6rem', opacity: 0.15, pointerEvents: 'none' }}>{dep.emoji}</div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', position: 'relative' }}>
-          <div style={{ fontSize: '2.8rem', background: 'rgba(255,255,255,0.15)', width: '64px', height: '64px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{dep.emoji}</div>
+      <div className="equipo-hero">
+        <div className="equipo-hero-emoji">{dep.emoji}</div>
+        <div className="equipo-hero-layout">
+          <div className="equipo-hero-icon">{dep.emoji}</div>
           <div style={{ flex: 1 }}>
-            <h2 style={{ fontSize: '1.6rem', fontWeight: '800' }}>{equipo.nombre}</h2>
-            <p style={{ opacity: 0.8, fontSize: '0.9rem' }}>
+            <h2 className="equipo-hero-name">{equipo.nombre}</h2>
+            <p className="equipo-hero-info">
               {dep.nombre} &middot; Entrenador: {equipo.entrenador.nombre} &middot; {equipo.jugadores?.length || 0} jugadores
             </p>
           </div>
           {esEntrenador && (
-            <button onClick={abrirEditar} style={{ padding: '8px 14px', fontSize: '0.8rem', background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', color: 'white', borderRadius: '10px', cursor: 'pointer', fontWeight: '600', fontFamily: 'inherit' }}>
-              Editar
-            </button>
+            <button onClick={abrirEditar} className="equipo-hero-edit-btn">Editar</button>
           )}
         </div>
 
         {editando && (
-          <form onSubmit={handleEditar} style={{ marginTop: '16px', borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: '16px', position: 'relative' }}>
-            <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
+          <form onSubmit={handleEditar} className="equipo-edit-form">
+            <div className="equipo-edit-row">
               <div style={{ flex: 1 }}>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.85rem' }}>Nombre</label>
-                <input value={editNombre} onChange={e => setEditNombre(e.target.value)} required
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '10px', fontSize: '0.9rem', fontFamily: 'inherit', background: 'rgba(255,255,255,0.1)', color: 'white' }} />
+                <label className="equipo-edit-label">Nombre</label>
+                <input value={editNombre} onChange={e => setEditNombre(e.target.value)} required className="equipo-edit-input" />
               </div>
               <div style={{ width: '180px' }}>
-                <label style={{ display: 'block', marginBottom: '6px', fontWeight: '600', fontSize: '0.85rem' }}>Deporte</label>
-                <select value={editDeporte} onChange={e => setEditDeporte(e.target.value)}
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '10px', fontSize: '0.9rem', fontFamily: 'inherit', background: 'rgba(255,255,255,0.1)', color: 'white' }}>
+                <label className="equipo-edit-label">Deporte</label>
+                <select value={editDeporte} onChange={e => setEditDeporte(e.target.value)} className="equipo-edit-input">
                   {Object.entries(DEPORTES).map(([key, d]) => (
                     <option key={key} value={key} style={{ color: '#1A1A2E' }}>{d.emoji} {d.nombre}</option>
                   ))}
                 </select>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button type="submit" style={{ padding: '8px 20px', fontSize: '0.85rem', background: 'white', color: 'var(--primary)', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: '700', fontFamily: 'inherit' }}>Guardar</button>
-              <button type="button" onClick={() => setEditando(false)} style={{ padding: '8px 20px', fontSize: '0.85rem', background: 'rgba(255,255,255,0.15)', color: 'white', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '10px', cursor: 'pointer', fontWeight: '600', fontFamily: 'inherit' }}>Cancelar</button>
+            <div className="equipo-edit-actions">
+              <button type="submit" className="equipo-edit-save">Guardar</button>
+              <button type="button" onClick={() => setEditando(false)} className="equipo-edit-cancel">Cancelar</button>
             </div>
           </form>
         )}
       </div>
 
       {esEntrenador && (
-        <div className="card" style={{ marginBottom: '24px' }}>
-          <h3 style={{ marginBottom: '16px', fontSize: '1.1rem', fontWeight: '700' }}>Jugadores</h3>
+        <div className="card section-card">
+          <h3 className="section-title" style={{ marginBottom: '16px' }}>Jugadores</h3>
           {equipo.jugadores?.map((j, i) => (
             <div key={j.id} className="jugador-row stagger-item" style={{ animationDelay: `${i * 40}ms` }}>
               <div className="jugador-info">
                 <div className="jugador-avatar">{j.nombre.charAt(0).toUpperCase()}</div>
                 <div>
-                  <div style={{ fontWeight: '600', fontSize: '0.95rem' }}>
+                  <div className="jugador-name">
                     {equipo.capitanId === j.id && <span title="Capitán" style={{ marginRight: '4px' }}>&#169;&#65039;</span>}
                     {j.nombre}
-                    {equipo.capitanId === j.id && <span style={{ fontSize: '0.7rem', color: 'var(--amarillo)', fontWeight: '700', marginLeft: '6px' }}>CAPITÁN</span>}
+                    {equipo.capitanId === j.id && <span className="jugador-capitan">CAPITÁN</span>}
                   </div>
-                  <div style={{ color: 'var(--texto-suave)', fontSize: '0.8rem' }}>{j.email}</div>
+                  <div className="jugador-email">{j.email}</div>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <button onClick={() => handleCapitan(j.id)} className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.7rem' }}>
+              <div className="jugador-actions">
+                <button onClick={() => handleCapitan(j.id)} className="btn btn-outline btn-xs">
                   {equipo.capitanId === j.id ? 'Quitar C' : 'Capitán'}
                 </button>
-                <button onClick={() => handleRemoveJugador(j.id)} className="btn btn-danger" style={{ padding: '4px 12px', fontSize: '0.75rem' }}>
+                <button onClick={() => handleRemoveJugador(j.id)} className="btn btn-danger btn-xs">
                   Quitar
                 </button>
               </div>
             </div>
           ))}
           {(!equipo.jugadores || equipo.jugadores.length === 0) && (
-            <p style={{ color: 'var(--texto-suave)', fontSize: '0.9rem', marginBottom: '12px' }}>No hay jugadores todavía</p>
+            <p className="hero-info" style={{ marginBottom: '12px' }}>No hay jugadores todavía</p>
           )}
-          <form onSubmit={handleAddJugador} style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-            <input
-              type="email"
-              placeholder="Email del jugador"
-              value={emailJugador}
-              onChange={e => setEmailJugador(e.target.value)}
-              required
-              style={{ flex: 1, padding: '10px 14px', border: '2px solid var(--borde)', borderRadius: '10px', fontSize: '0.9rem', fontFamily: 'inherit' }}
-            />
+          <form onSubmit={handleAddJugador} className="inline-form" style={{ marginTop: '16px' }}>
+            <input type="email" placeholder="Email del jugador" value={emailJugador} onChange={e => setEmailJugador(e.target.value)} required className="inline-input" />
             <button type="submit" className="btn btn-outline">Añadir</button>
           </form>
         </div>
       )}
 
       {esEntrenador && stats && stats.jugadores?.length > 0 && (
-        <div className="card" style={{ marginBottom: '24px' }}>
-          <div className="flex-between" style={{ marginBottom: '0' }}>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: '700' }}>Estadísticas de asistencia</h3>
-            <button className="btn btn-outline" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => setVerStats(!verStats)}>
+        <div className="card section-card">
+          <div className="flex-between" style={{ marginBottom: 0 }}>
+            <h3 className="section-title">Estadísticas de asistencia</h3>
+            <button className="btn btn-outline btn-sm" onClick={() => setVerStats(!verStats)}>
               {verStats ? 'Ocultar' : 'Ver'}
             </button>
           </div>
           {verStats && (
             <div style={{ marginTop: '16px' }}>
-              <p style={{ color: 'var(--texto-suave)', fontSize: '0.85rem', marginBottom: '12px' }}>{stats.totalConvocatorias} convocatorias en total</p>
+              <p className="hero-info" style={{ marginBottom: '12px' }}>{stats.totalConvocatorias} convocatorias en total</p>
               {stats.jugadores.map(j => (
-                <div key={j.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderBottom: '1px solid var(--borde)' }}>
-                  <div style={{ width: '120px', fontWeight: '600', fontSize: '0.9rem' }}>{j.nombre}</div>
-                  <div style={{ flex: 1, background: 'var(--fondo)', borderRadius: '8px', height: '24px', overflow: 'hidden', display: 'flex' }}>
-                    {j.confirmados > 0 && (
-                      <div style={{ width: (j.confirmados * 100 / stats.totalConvocatorias) + '%', background: 'var(--accent)', height: '100%' }} />
-                    )}
-                    {j.rechazados > 0 && (
-                      <div style={{ width: (j.rechazados * 100 / stats.totalConvocatorias) + '%', background: 'var(--rojo)', height: '100%' }} />
-                    )}
-                    {j.pendientes > 0 && (
-                      <div style={{ width: (j.pendientes * 100 / stats.totalConvocatorias) + '%', background: 'var(--amarillo)', height: '100%' }} />
-                    )}
+                <div key={j.id} className="stats-row">
+                  <div className="stats-player-name">{j.nombre}</div>
+                  <div className="stats-bar">
+                    {j.confirmados > 0 && <div style={{ width: (j.confirmados * 100 / stats.totalConvocatorias) + '%', background: 'var(--accent)', height: '100%' }} />}
+                    {j.rechazados > 0 && <div style={{ width: (j.rechazados * 100 / stats.totalConvocatorias) + '%', background: 'var(--rojo)', height: '100%' }} />}
+                    {j.pendientes > 0 && <div style={{ width: (j.pendientes * 100 / stats.totalConvocatorias) + '%', background: 'var(--amarillo)', height: '100%' }} />}
                   </div>
-                  <div style={{ minWidth: '45px', textAlign: 'right', fontWeight: '700', fontSize: '0.85rem', color: 'var(--accent)' }}>{j.porcentaje}%</div>
+                  <div className="stats-percentage">{j.porcentaje}%</div>
                 </div>
               ))}
-              <div style={{ display: 'flex', gap: '16px', marginTop: '10px', fontSize: '0.75rem' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--accent)' }}></span> Confirmado</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--rojo)' }}></span> No va</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><span style={{ width: '10px', height: '10px', borderRadius: '2px', background: 'var(--amarillo)' }}></span> Pendiente</span>
+              <div className="stats-legend">
+                <span className="stats-legend-item"><span className="stats-legend-dot" style={{ background: 'var(--accent)' }}></span> Confirmado</span>
+                <span className="stats-legend-item"><span className="stats-legend-dot" style={{ background: 'var(--rojo)' }}></span> No va</span>
+                <span className="stats-legend-item"><span className="stats-legend-dot" style={{ background: 'var(--amarillo)' }}></span> Pendiente</span>
               </div>
             </div>
           )}
@@ -235,16 +218,16 @@ function Equipo() {
       )}
 
       <div className="flex-between" style={{ marginBottom: '16px' }}>
-        <h3 style={{ fontSize: '1.2rem', fontWeight: '700' }}>Convocatorias</h3>
+        <h3 className="section-title">Convocatorias</h3>
         {esEntrenador && (
-          <button className="btn btn-primary" onClick={() => setCreando(!creando)}>
+          <button className="btn btn-primary btn-sm" onClick={() => setCreando(!creando)}>
             {creando ? 'Cancelar' : '+ Nueva convocatoria'}
           </button>
         )}
       </div>
 
       {creando && (
-        <form onSubmit={handleCrearConv} className="card" style={{ marginBottom: '16px' }}>
+        <form onSubmit={handleCrearConv} className="card crear-form">
           <div className="form-group">
             <label>Título</label>
             <input value={formConv.titulo} onChange={e => setFormConv({...formConv, titulo: e.target.value})} placeholder="Ej: Partido vs Alzira" required />
@@ -253,7 +236,7 @@ function Equipo() {
             <label>Descripción</label>
             <textarea value={formConv.descripcion} onChange={e => setFormConv({...formConv, descripcion: e.target.value})} rows="3" placeholder="Detalles de la convocatoria" />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="conv-form-grid">
             <div className="form-group">
               <label>Fecha y hora</label>
               <input type="datetime-local" value={formConv.fecha} onChange={e => setFormConv({...formConv, fecha: e.target.value})} required />
@@ -270,44 +253,38 @@ function Equipo() {
       {convocatorias.map((c, i) => {
         const f = formatFecha(c.fecha)
         return (
-          <div key={c.id} className="card card-clickable stagger-item" onClick={() => navigate('/convocatoria/' + c.id)} style={{ marginBottom: '8px', position: 'relative', animationDelay: `${i * 50}ms` }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              <div style={{ textAlign: 'center', minWidth: '60px', padding: '8px', background: 'var(--fondo)', borderRadius: '10px' }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--primary)', textTransform: 'uppercase' }}>{f.dia}</div>
-                <div style={{ fontSize: '0.85rem', fontWeight: '600', marginTop: '2px' }}>{f.hora}</div>
+          <div key={c.id} className="card card-clickable stagger-item" onClick={() => navigate('/convocatoria/' + c.id)} style={{ position: 'relative', marginBottom: '8px', animationDelay: `${i * 50}ms` }}>
+            <div className="conv-layout">
+              <div className="conv-date-box">
+                <div className="conv-date-day">{f.dia}</div>
+                <div className="conv-date-time">{f.hora}</div>
               </div>
-              <div style={{ flex: 1 }}>
-                <h3 style={{ fontSize: '1rem', fontWeight: '700' }}>{c.titulo}</h3>
+              <div className="conv-info">
+                <h3 className="conv-title">{c.titulo}</h3>
                 {c.lugar && (
-                  <p style={{ color: 'var(--texto-suave)', fontSize: '0.85rem', marginTop: '2px' }}>
-                    <a href={'https://www.google.com/maps/search/' + encodeURIComponent(c.lugar)} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: 'var(--primary)', textDecoration: 'none' }}>
+                  <p className="conv-lugar">
+                    <a href={'https://www.google.com/maps/search/' + encodeURIComponent(c.lugar)} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}>
                       &#128205; {c.lugar}
                     </a>
                   </p>
                 )}
-                {c.resultado && (
-                  <span style={{ display: 'inline-block', marginTop: '4px', padding: '2px 10px', background: 'var(--primary)', color: 'white', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '700' }}>
-                    {c.resultado}
-                  </span>
-                )}
+                {c.resultado && <span className="conv-resultado">{c.resultado}</span>}
                 {c.total > 0 && (
-                  <div style={{ display: 'flex', gap: '10px', marginTop: '6px', fontSize: '0.75rem' }}>
-                    <span style={{ color: 'var(--accent)', fontWeight: '600' }}>{c.confirmados} confirmados</span>
-                    <span style={{ color: 'var(--amarillo)', fontWeight: '600' }}>{c.pendientes} pendientes</span>
-                    <span style={{ color: 'var(--rojo)', fontWeight: '600' }}>{c.rechazados} no van</span>
+                  <div className="conv-asistencia">
+                    <span style={{ color: 'var(--accent)' }}>{c.confirmados} confirmados</span>
+                    <span style={{ color: 'var(--amarillo)' }}>{c.pendientes} pendientes</span>
+                    <span style={{ color: 'var(--rojo)' }}>{c.rechazados} no van</span>
                   </div>
                 )}
               </div>
-              <span style={{ color: 'var(--primary)', fontSize: '1.2rem' }}>&#8250;</span>
+              <span className="conv-arrow">&#8250;</span>
             </div>
             {esEntrenador && (
-              <div style={{ position: 'absolute', top: '10px', right: '10px', display: 'flex', gap: '4px' }}>
-                <button className="btn btn-outline" style={{ padding: '4px 10px', fontSize: '0.7rem' }}
-                  onClick={e => handleResultado(e, c.id)}>
+              <div className="conv-actions">
+                <button className="btn btn-outline btn-xs" onClick={e => handleResultado(e, c.id)}>
                   {c.resultado ? 'Editar resultado' : 'Resultado'}
                 </button>
-                <button className="btn btn-danger" style={{ padding: '4px 10px', fontSize: '0.7rem' }}
-                  onClick={e => handleEliminarConv(e, c.id)}>
+                <button className="btn btn-danger btn-xs" onClick={e => handleEliminarConv(e, c.id)}>
                   Eliminar
                 </button>
               </div>
@@ -324,27 +301,27 @@ function Equipo() {
 
       <LigaSection equipoId={id} esEntrenador={esEntrenador} />
 
-      <div className="card" style={{ marginTop: '24px' }}>
-        <div className="flex-between" style={{ marginBottom: '0' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: '700' }}>&#128172; Chat del equipo</h3>
-          <button className="btn btn-outline" style={{ padding: '6px 14px', fontSize: '0.8rem' }} onClick={() => setVerChat(!verChat)}>
+      <div className="card section-card" style={{ marginTop: '24px' }}>
+        <div className="flex-between" style={{ marginBottom: 0 }}>
+          <h3 className="section-title">&#128172; Chat del equipo</h3>
+          <button className="btn btn-outline btn-sm" onClick={() => setVerChat(!verChat)}>
             {verChat ? 'Ocultar' : 'Abrir'} {mensajes.length > 0 && '(' + mensajes.length + ')'}
           </button>
         </div>
         {verChat && (
           <div style={{ marginTop: '16px' }}>
-            <div style={{ maxHeight: '300px', overflowY: 'auto', marginBottom: '12px', padding: '8px', background: 'var(--fondo)', borderRadius: '10px' }}>
+            <div className="chat-container">
               {mensajes.length === 0 && (
-                <p style={{ color: 'var(--texto-suave)', textAlign: 'center', padding: '20px', fontSize: '0.9rem' }}>No hay mensajes todavía</p>
+                <p className="chat-empty">No hay mensajes todavía</p>
               )}
               {mensajes.map(m => {
                 const esMio = m.usuario.id === user?.id
                 return (
-                  <div key={m.id} style={{ display: 'flex', justifyContent: esMio ? 'flex-end' : 'flex-start', marginBottom: '8px' }}>
-                    <div style={{ maxWidth: '70%', padding: '8px 14px', borderRadius: esMio ? '14px 14px 4px 14px' : '14px 14px 14px 4px', background: esMio ? 'var(--primary)' : 'var(--blanco)', color: esMio ? 'white' : 'var(--texto)', border: esMio ? 'none' : '1px solid var(--borde)' }}>
-                      {!esMio && <div style={{ fontSize: '0.7rem', fontWeight: '700', color: 'var(--primary)', marginBottom: '2px' }}>{m.usuario.nombre}</div>}
-                      <div style={{ fontSize: '0.9rem' }}>{m.texto}</div>
-                      <div style={{ fontSize: '0.65rem', opacity: 0.6, marginTop: '2px', textAlign: 'right' }}>
+                  <div key={m.id} className={`chat-row${esMio ? ' chat-row-mine' : ''}`}>
+                    <div className={esMio ? 'chat-bubble chat-bubble-mine' : 'chat-bubble chat-bubble-other'}>
+                      {!esMio && <div className="chat-sender">{m.usuario.nombre}</div>}
+                      <div className="chat-text">{m.texto}</div>
+                      <div className="chat-time">
                         {new Date(m.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
@@ -352,15 +329,16 @@ function Equipo() {
                 )
               })}
             </div>
-            <form onSubmit={handleEnviarMsg} style={{ display: 'flex', gap: '8px' }}>
+            <form onSubmit={handleEnviarMsg} className="inline-form">
               <input
                 value={textoMsg}
                 onChange={e => setTextoMsg(e.target.value)}
                 placeholder="Escribe un mensaje..."
                 required
-                style={{ flex: 1, padding: '10px 14px', border: '2px solid var(--borde)', borderRadius: '10px', fontSize: '0.9rem', fontFamily: 'inherit' }}
+                className="inline-input"
+                style={{ flex: 1 }}
               />
-              <button type="submit" className="btn btn-primary" style={{ padding: '10px 20px' }}>Enviar</button>
+              <button type="submit" className="btn btn-primary btn-sm">Enviar</button>
             </form>
           </div>
         )}
