@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias, getPendientes } from '../api'
+import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias, getPendientes, avatarColor } from '../api'
 import DEPORTES from '../deportes'
 import Modal from '../components/Modal'
 
@@ -14,6 +14,7 @@ function Dashboard() {
   const [aviso, setAviso] = useState('')
   const [proximas, setProximas] = useState([])
   const [pendientes, setPendientes] = useState([])
+  const [convsPorEquipo, setConvsPorEquipo] = useState({})
   const navigate = useNavigate()
   const user = getUser()
 
@@ -36,6 +37,13 @@ function Dashboard() {
           .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
           .slice(0, 3)
         setProximas(futuras)
+        const porEquipo = {}
+        convs.forEach(c => {
+          if (!porEquipo[c.equipoId]) porEquipo[c.equipoId] = { total: 0, futuras: 0 }
+          porEquipo[c.equipoId].total++
+          if (new Date(c.fecha) >= ahora) porEquipo[c.equipoId].futuras++
+        })
+        setConvsPorEquipo(porEquipo)
       }
       if (Array.isArray(pends)) setPendientes(pends.slice(0, 5))
       setCargando(false)
@@ -186,24 +194,43 @@ function Dashboard() {
       )}
 
       <div className="grid" style={{ marginTop: '14px' }}>
-        {!cargando && equipos.map((equipo, i) => (
-          <div key={equipo.id} className="card card-clickable stagger-item" onClick={() => navigate('/equipo/' + equipo.id)} style={{ position: 'relative', animationDelay: `${i * 50}ms` }}>
-            <div className="equipo-card-layout">
-              <div className="card-icon card-icon-purple">
-                {DEPORTES[equipo.deporte]?.emoji || DEPORTES.futbol.emoji}
+        {!cargando && equipos.map((equipo, i) => {
+          const stats = convsPorEquipo[equipo.id]
+          const jugadores = equipo.jugadores || []
+          return (
+            <div key={equipo.id} className="card card-clickable stagger-item" onClick={() => navigate('/equipo/' + equipo.id)} style={{ position: 'relative', animationDelay: `${i * 50}ms` }}>
+              <div className="equipo-card-layout">
+                <div className="card-icon card-icon-purple">
+                  {DEPORTES[equipo.deporte]?.emoji || DEPORTES.futbol.emoji}
+                </div>
+                <div className="equipo-card-info">
+                  <h3>{equipo.nombre}</h3>
+                  <p>{DEPORTES[equipo.deporte]?.nombre || 'Fútbol'} &middot; {jugadores.length} jugadores</p>
+                </div>
               </div>
-              <div className="equipo-card-info">
-                <h3>{equipo.nombre}</h3>
-                <p>{DEPORTES[equipo.deporte]?.nombre || 'Fútbol'} &middot; {equipo.jugadores?.length || 0} jugadores</p>
+              <div className="equipo-card-footer">
+                {jugadores.length > 0 && (
+                  <div className="avatar-stack">
+                    {jugadores.slice(0, 4).map(j => (
+                      <div key={j.id} className="avatar-stack-item" style={{ background: avatarColor(j.nombre) }}>
+                        {j.nombre.charAt(0).toUpperCase()}
+                      </div>
+                    ))}
+                    {jugadores.length > 4 && <div className="avatar-stack-item avatar-stack-more">+{jugadores.length - 4}</div>}
+                  </div>
+                )}
+                {stats?.futuras > 0 && (
+                  <span className="equipo-card-badge">{stats.futuras} próx.</span>
+                )}
               </div>
+              {user?.rol === 'ENTRENADOR' && equipo.entrenador?.id === user?.id && (
+                <button className="btn btn-danger btn-corner" onClick={e => handleEliminar(e, equipo.id)}>
+                  Eliminar
+                </button>
+              )}
             </div>
-            {user?.rol === 'ENTRENADOR' && equipo.entrenador?.id === user?.id && (
-              <button className="btn btn-danger btn-corner" onClick={e => handleEliminar(e, equipo.id)}>
-                Eliminar
-              </button>
-            )}
-          </div>
-        ))}
+          )
+        })}
       </div>
       {!cargando && equipos.length === 0 && !creando && (
         <div className="empty-state">

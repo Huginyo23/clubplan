@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getMensajes, enviarMensaje, setCapitan, setResultado, getUser } from '../api'
+import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getMensajes, enviarMensaje, setCapitan, setResultado, getUser, avatarColor } from '../api'
 import LigaSection from '../components/LigaSection'
 import Modal from '../components/Modal'
 import DEPORTES from '../deportes'
@@ -195,7 +195,7 @@ function Equipo() {
           {equipo.jugadores?.map((j, i) => (
             <div key={j.id} className="jugador-row stagger-item" style={{ animationDelay: `${i * 40}ms` }}>
               <div className="jugador-info">
-                <div className="jugador-avatar">{j.nombre.charAt(0).toUpperCase()}</div>
+                <div className="jugador-avatar" style={{ background: avatarColor(j.nombre) }}>{j.nombre.charAt(0).toUpperCase()}</div>
                 <div>
                   <div className="jugador-name">
                     {equipo.capitanId === j.id && <span title="Capitán" style={{ marginRight: '4px' }}>&#169;&#65039;</span>}

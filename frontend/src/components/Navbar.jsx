@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { getUser, removeToken, getPendientes } from '../api'
+import { getUser, removeToken, getPendientes, avatarColor } from '../api'
 
 function Navbar() {
   const navigate = useNavigate()
@@ -9,6 +9,7 @@ function Navbar() {
   const [dark, setDark] = useState(localStorage.getItem('tema') === 'dark')
   const [pendientes, setPendientes] = useState(0)
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
@@ -19,6 +20,12 @@ function Navbar() {
     getPendientes().then(data => {
       if (data?.pendientes) setPendientes(data.pendientes)
     })
+  }, [])
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   function logout() {
@@ -36,7 +43,7 @@ function Navbar() {
 
   return (
     <>
-      <nav className="navbar">
+      <nav className={'navbar' + (scrolled ? ' navbar-scrolled' : '')}>
         <h1 className="navbar-logo" onClick={() => navegar('/')}>ClubPlan</h1>
         <button className="navbar-menu-btn" onClick={() => setMenuAbierto(!menuAbierto)}>
           {menuAbierto ? '✕' : '☰'}
@@ -55,7 +62,7 @@ function Navbar() {
             {user?.foto ? (
               <img src={user.foto} alt="" className="navbar-avatar-img" />
             ) : (
-              <span className="navbar-avatar-placeholder">
+              <span className="navbar-avatar-placeholder" style={{ background: avatarColor(user?.nombre || '') }}>
                 {user?.nombre?.charAt(0).toUpperCase()}
               </span>
             )}

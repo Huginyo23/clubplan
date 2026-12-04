@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getPerfil, editarPerfil, getUser, setUser } from '../api'
+import { getPerfil, editarPerfil, getUser, setUser, avatarColor } from '../api'
 
 function Perfil() {
   const navigate = useNavigate()
@@ -72,7 +72,7 @@ function Perfil() {
           {foto ? (
             <img src={foto} alt="Foto" className="perfil-avatar-img" />
           ) : (
-            <div className="perfil-avatar-placeholder">
+            <div className="perfil-avatar-placeholder" style={{ background: avatarColor(nombre) }}>
               {nombre.charAt(0).toUpperCase()}
             </div>
           )}

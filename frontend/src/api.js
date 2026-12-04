@@ -1,5 +1,12 @@
 const API = '/api'
 
+export function avatarColor(nombre) {
+  let hash = 0
+  for (let i = 0; i < nombre.length; i++) hash = nombre.charCodeAt(i) + ((hash << 5) - hash)
+  const hue = Math.abs(hash) % 360
+  return `hsl(${hue}, 55%, 50%)`
+}
+
 function getToken() {
   return localStorage.getItem('token')
 }

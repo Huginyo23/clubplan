@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getAsistencia, confirmarAsistencia, getConvocatoriaInfo, getUser } from '../api'
+import { getAsistencia, confirmarAsistencia, getConvocatoriaInfo, getUser, avatarColor } from '../api'
 
 function ConvocatoriaDetalle() {
   const { id } = useParams()
@@ -121,7 +121,7 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
             <div key={a.id} className="card stagger-item asist-card" style={{ animationDelay: `${i * 40}ms` }}>
               <div className="jugador-row">
                 <div className="jugador-info">
-                  <div className="jugador-avatar">{a.jugador.nombre.charAt(0).toUpperCase()}</div>
+                  <div className="jugador-avatar" style={{ background: avatarColor(a.jugador.nombre) }}>{a.jugador.nombre.charAt(0).toUpperCase()}</div>
                   <span className="asist-nombre">{a.jugador.nombre}</span>
                 </div>
                 <span className="badge badge-confirmado">CONFIRMADO</span>
@@ -138,7 +138,7 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
             <div key={a.id} className="card stagger-item asist-card" style={{ animationDelay: `${i * 40}ms` }}>
               <div className="jugador-row">
                 <div className="jugador-info">
-                  <div className="jugador-avatar">{a.jugador.nombre.charAt(0).toUpperCase()}</div>
+                  <div className="jugador-avatar" style={{ background: avatarColor(a.jugador.nombre) }}>{a.jugador.nombre.charAt(0).toUpperCase()}</div>
                   <span className="asist-nombre">{a.jugador.nombre}</span>
                 </div>
                 <span className="badge badge-pendiente">PENDIENTE</span>
@@ -155,7 +155,7 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
             <div key={a.id} className="card stagger-item asist-card" style={{ animationDelay: `${i * 40}ms` }}>
               <div className="jugador-row">
                 <div className="jugador-info">
-                  <div className="jugador-avatar">{a.jugador.nombre.charAt(0).toUpperCase()}</div>
+                  <div className="jugador-avatar" style={{ background: avatarColor(a.jugador.nombre) }}>{a.jugador.nombre.charAt(0).toUpperCase()}</div>
                   <span className="asist-nombre">{a.jugador.nombre}</span>
                 </div>
                 <span className="badge badge-rechazado">RECHAZADO</span>

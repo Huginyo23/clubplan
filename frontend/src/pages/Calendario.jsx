@@ -8,6 +8,7 @@ function Calendario() {
   const [mes, setMes] = useState(new Date().getMonth())
   const [anio, setAnio] = useState(new Date().getFullYear())
   const [cargando, setCargando] = useState(true)
+  const [vista, setVista] = useState('calendario')
 
   useEffect(() => {
     getTodasConvocatorias().then(data => { setConvocatorias(data); setCargando(false) })
@@ -51,8 +52,14 @@ function Calendario() {
         &larr; Volver
       </button>
 
-      <div className="page-header">
-        <h2>Calendario</h2>
+      <div className="flex-between">
+        <div className="page-header" style={{ marginBottom: 0 }}>
+          <h2>Calendario</h2>
+        </div>
+        <div className="calendario-vista-toggle">
+          <button className={'calendario-vista-btn' + (vista === 'calendario' ? ' active' : '')} onClick={() => setVista('calendario')}>Mes</button>
+          <button className={'calendario-vista-btn' + (vista === 'lista' ? ' active' : '')} onClick={() => setVista('lista')}>Lista</button>
+        </div>
       </div>
 
       {cargando && (
@@ -66,7 +73,7 @@ function Calendario() {
         </div>
       )}
 
-      {!cargando && <div className="card">
+      {!cargando && vista === 'calendario' && <div className="card">
         <div className="calendario-nav">
           <button className="btn btn-outline btn-sm" onClick={mesAnterior}>&larr;</button>
           <h3 className="calendario-mes">{meses[mes]} {anio}</h3>
@@ -93,6 +100,40 @@ function Calendario() {
           })}
         </div>
       </div>}
+
+      {!cargando && vista === 'lista' && (() => {
+        const convsDelMes = convocatorias
+          .filter(c => { const d = new Date(c.fecha); return d.getMonth() === mes && d.getFullYear() === anio })
+          .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
+        return (
+          <div style={{ marginTop: '16px' }}>
+            <div className="calendario-nav">
+              <button className="btn btn-outline btn-sm" onClick={mesAnterior}>&larr;</button>
+              <h3 className="calendario-mes">{meses[mes]} {anio}</h3>
+              <button className="btn btn-outline btn-sm" onClick={mesSiguiente}>&rarr;</button>
+            </div>
+            {convsDelMes.length === 0 && <div className="empty-state"><p>Sin convocatorias este mes</p></div>}
+            <div className="calendario-lista">
+              {convsDelMes.map(c => {
+                const d = new Date(c.fecha)
+                return (
+                  <div key={c.id} className="calendario-lista-item stagger-item" onClick={() => navigate('/convocatoria/' + c.id)}>
+                    <div className="calendario-lista-fecha">
+                      <span className="calendario-lista-dia">{d.getDate()}</span>
+                      <span className="calendario-lista-mes">{meses[d.getMonth()].slice(0, 3)}</span>
+                    </div>
+                    <div className="calendario-lista-info">
+                      <div className="calendario-lista-titulo">{c.titulo}</div>
+                      <div className="calendario-lista-meta">{c.equipoNombre} &middot; {c.lugar || 'Sin lugar'}</div>
+                    </div>
+                    <div className="calendario-lista-hora">{d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }
