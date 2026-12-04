@@ -84,15 +84,15 @@ function Login() {
           <p className="login-brand-desc">Gestiona tus equipos, convocatorias y asistencia en un solo lugar.</p>
           <div className="login-brand-features">
             <div className="login-feature">
-              <span className="login-feature-icon">&#9889;</span>
+              <svg className="login-feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               <span>Convocatorias en segundos</span>
             </div>
             <div className="login-feature">
-              <span className="login-feature-icon">&#128101;</span>
+              <svg className="login-feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               <span>Control de asistencia</span>
             </div>
             <div className="login-feature">
-              <span className="login-feature-icon">&#128202;</span>
+              <svg className="login-feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               <span>Seguimiento de ligas</span>
             </div>
           </div>
