@@ -1,17 +1,6 @@
-import { useState, useLayoutEffect, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { login, setToken, setUser } from '../api'
-
-const BALL_IMAGES = ['/balls/soccer.png', '/balls/basketball.png', '/balls/tennis.png', '/balls/volleyball.png', '/balls/football.png', '/balls/baseball.png']
-
-const BALLS = [
-  { size: 120, speed: 2.5, rot: 1.2 },
-  { size: 140, speed: 3, rot: -1 },
-  { size: 110, speed: 2.8, rot: 1.4 },
-  { size: 130, speed: 2.2, rot: 0.9 },
-  { size: 105, speed: 3.2, rot: -1.3 },
-  { size: 100, speed: 3.5, rot: 1.5 },
-]
 
 function EyeIcon({ open }) {
   if (open) return (
@@ -63,105 +52,6 @@ function Login() {
       setRemember(true)
     }
   }, [])
-  const containerRef = useRef(null)
-  const cardRef = useRef(null)
-  const iconRefs = useRef([])
-  const dataRef = useRef([])
-
-  function getCardBounds(c, cardEl) {
-    const cR = c.getBoundingClientRect()
-    const eR = cardEl.getBoundingClientRect()
-    return {
-      left: eR.left - cR.left - 30,
-      top: eR.top - cR.top - 30,
-      right: eR.right - cR.left + 30,
-      bottom: eR.bottom - cR.top + 30,
-    }
-  }
-
-  useLayoutEffect(() => {
-    const c = containerRef.current
-    const cardEl = cardRef.current
-    if (!c || !cardEl) return
-    const w = c.clientWidth
-    const h = c.clientHeight
-    const cb = getCardBounds(c, cardEl)
-
-    dataRef.current = BALLS.map((b, i) => {
-      let x, y, tries = 0
-      do {
-        x = Math.random() * (w - b.size)
-        y = Math.random() * (h - b.size)
-        tries++
-      } while (tries < 100 && x + b.size > cb.left && x < cb.right && y + b.size > cb.top && y < cb.bottom)
-
-      const angle = (Math.PI * 2 / BALLS.length) * i + Math.random() * 0.5
-      return {
-        x, y,
-        dx: Math.cos(angle) * b.speed,
-        dy: Math.sin(angle) * b.speed,
-        r: Math.random() * 360,
-        dr: b.rot,
-        size: b.size,
-      }
-    })
-
-    dataRef.current.forEach((d, i) => {
-      if (iconRefs.current[i])
-        iconRefs.current[i].style.transform = 'translate(' + d.x + 'px,' + d.y + 'px) rotate(' + d.r + 'deg)'
-    })
-
-    let frameId
-    function tick() {
-      const c = containerRef.current
-      const cardEl = cardRef.current
-      if (!c || !cardEl) return
-      const w = c.clientWidth
-      const h = c.clientHeight
-      const cb = getCardBounds(c, cardEl)
-
-      dataRef.current.forEach((d, i) => {
-        let nx = d.x + d.dx
-        let ny = d.y + d.dy
-        d.r += d.dr
-
-        if (nx <= 0) { nx = 0; d.dx = Math.abs(d.dx) }
-        if (nx >= w - d.size) { nx = w - d.size; d.dx = -Math.abs(d.dx) }
-        if (ny <= 0) { ny = 0; d.dy = Math.abs(d.dy) }
-        if (ny >= h - d.size) { ny = h - d.size; d.dy = -Math.abs(d.dy) }
-
-        if (nx + d.size > cb.left && nx < cb.right && ny + d.size > cb.top && ny < cb.bottom) {
-          const inX = d.x + d.size > cb.left && d.x < cb.right
-          const inY = d.y + d.size > cb.top && d.y < cb.bottom
-          if (!inX) {
-            d.dx = -d.dx
-            nx = d.x + d.dx
-          }
-          if (!inY) {
-            d.dy = -d.dy
-            ny = d.y + d.dy
-          }
-          if (inX && inY) {
-            d.dx = -d.dx
-            d.dy = -d.dy
-            nx = d.x + d.dx
-            ny = d.y + d.dy
-          }
-        }
-
-        d.x = nx
-        d.y = ny
-
-        if (iconRefs.current[i])
-          iconRefs.current[i].style.transform = 'translate(' + d.x + 'px,' + d.y + 'px) rotate(' + d.r + 'deg)'
-      })
-
-      frameId = requestAnimationFrame(tick)
-    }
-
-    frameId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frameId)
-  }, [])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -184,27 +74,37 @@ function Login() {
   }
 
   return (
-    <div className="login-bg" ref={containerRef}>
-      {BALLS.map((b, i) => (
-        <div key={i} ref={el => iconRefs.current[i] = el} className="bouncing-icon">
-          <img src={BALL_IMAGES[i]} alt="" width={b.size} height={b.size} draggable="false" />
-        </div>
-      ))}
-
-      <div className={'login-card' + (shake ? ' login-shake' : '')} ref={cardRef}>
-        <div className="login-card-header">
-          <div className="login-logo-circle">
-            <img
-              src="/logo.webp"
-              alt="ClubPlan"
-              className={loading ? 'login-logo-spin' : ''}
-              style={{ width: '48px', height: '48px', objectFit: 'contain' }}
-            />
+    <div className="login-split">
+      <div className="login-brand">
+        <div className="login-brand-content">
+          <div className="login-brand-logo">
+            <img src="/logo.webp" alt="ClubPlan" />
           </div>
-          <div className="login-card-title">ClubPlan</div>
-          <div className="login-card-tagline">Gestiona tus equipos y convocatorias</div>
+          <h1 className="login-brand-title">ClubPlan</h1>
+          <p className="login-brand-desc">Gestiona tus equipos, convocatorias y asistencia en un solo lugar.</p>
+          <div className="login-brand-features">
+            <div className="login-feature">
+              <span className="login-feature-icon">&#9889;</span>
+              <span>Convocatorias en segundos</span>
+            </div>
+            <div className="login-feature">
+              <span className="login-feature-icon">&#128101;</span>
+              <span>Control de asistencia</span>
+            </div>
+            <div className="login-feature">
+              <span className="login-feature-icon">&#128202;</span>
+              <span>Seguimiento de ligas</span>
+            </div>
+          </div>
         </div>
-        <div className="login-card-body">
+        <p className="login-brand-footer">ClubPlan &copy; 2026</p>
+      </div>
+
+      <div className="login-form-side">
+        <div className={'login-form-wrap' + (shake ? ' login-shake' : '')}>
+          <h2 className="login-form-title">Iniciar sesión</h2>
+          <p className="login-form-subtitle">Introduce tus credenciales para continuar</p>
+
           {error && (
             <div className="login-error">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -215,6 +115,7 @@ function Login() {
               <span>{error}</span>
             </div>
           )}
+
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Email</label>
