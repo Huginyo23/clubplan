@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getEquipos, crearEquipo, eliminarEquipo, getUser } from '../api'
+import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias, getPendientes } from '../api'
 import DEPORTES from '../deportes'
 import Modal from '../components/Modal'
 
@@ -12,6 +12,8 @@ function Dashboard() {
   const [cargando, setCargando] = useState(true)
   const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', onConfirm: null })
   const [aviso, setAviso] = useState('')
+  const [proximas, setProximas] = useState([])
+  const [pendientes, setPendientes] = useState([])
   const navigate = useNavigate()
   const user = getUser()
 
@@ -21,7 +23,23 @@ function Dashboard() {
   }
 
   useEffect(() => {
-    getEquipos().then(data => { if (Array.isArray(data)) setEquipos(data); setCargando(false) })
+    Promise.all([
+      getEquipos(),
+      getTodasConvocatorias(),
+      getPendientes()
+    ]).then(([eqs, convs, pends]) => {
+      if (Array.isArray(eqs)) setEquipos(eqs)
+      if (Array.isArray(convs)) {
+        const ahora = new Date()
+        const futuras = convs
+          .filter(c => new Date(c.fecha) >= ahora)
+          .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
+          .slice(0, 3)
+        setProximas(futuras)
+      }
+      if (Array.isArray(pends)) setPendientes(pends.slice(0, 5))
+      setCargando(false)
+    })
   }, [])
 
   async function handleCrear(e) {
@@ -49,8 +67,20 @@ function Dashboard() {
     })
   }
 
+  function formatFecha(fecha) {
+    const d = new Date(fecha)
+    const hoy = new Date()
+    const manana = new Date()
+    manana.setDate(hoy.getDate() + 1)
+    const opciones = { hour: '2-digit', minute: '2-digit' }
+    if (d.toDateString() === hoy.toDateString()) return 'Hoy, ' + d.toLocaleTimeString('es-ES', opciones)
+    if (d.toDateString() === manana.toDateString()) return 'Mañana, ' + d.toLocaleTimeString('es-ES', opciones)
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es-ES', opciones)
+  }
+
   const hora = new Date().getHours()
   const saludo = hora < 14 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches'
+  const totalJugadores = equipos.reduce((acc, e) => acc + (e.jugadores?.length || 0), 0)
 
   return (
     <div className="container">
@@ -59,7 +89,7 @@ function Dashboard() {
         <p className="hero-saludo">{saludo}</p>
         <h2 className="hero-nombre">{user?.nombre || 'Usuario'}</h2>
         <p className="hero-info">
-          {equipos.length} {equipos.length === 1 ? 'equipo' : 'equipos'} &middot; {equipos.reduce((acc, e) => acc + (e.jugadores?.length || 0), 0)} jugadores
+          {equipos.length} {equipos.length === 1 ? 'equipo' : 'equipos'} &middot; {totalJugadores} jugadores
         </p>
       </div>
 
@@ -69,18 +99,48 @@ function Dashboard() {
           <p>{equipos.length === 1 ? 'Equipo' : 'Equipos'}</p>
         </div>
         <div className="stat-card stagger-item">
-          <div className="stat-number" style={{ color: 'var(--accent)' }}>
-            {equipos.reduce((acc, e) => acc + (e.jugadores?.length || 0), 0)}
-          </div>
+          <div className="stat-number" style={{ color: 'var(--accent)' }}>{totalJugadores}</div>
           <p>Jugadores</p>
         </div>
         <div className="stat-card stagger-item">
-          <div className="stat-number" style={{ color: 'var(--amarillo)' }}>
-            {user?.rol === 'ENTRENADOR' ? 'ENT' : 'JUG'}
-          </div>
-          <p>Tu rol</p>
+          <div className="stat-number" style={{ color: 'var(--amarillo)' }}>{proximas.length}</div>
+          <p>Próximas</p>
         </div>
       </div>
+
+      {!cargando && proximas.length > 0 && (
+        <div className="dashboard-section">
+          <h3 className="section-title">Próximas convocatorias</h3>
+          {proximas.map((c, i) => (
+            <div key={c.id} className="card card-clickable stagger-item dashboard-conv-card" onClick={() => navigate('/convocatoria/' + c.id)} style={{ animationDelay: `${i * 50}ms` }}>
+              <div className="dashboard-conv-row">
+                <div>
+                  <div className="dashboard-conv-titulo">{c.titulo}</div>
+                  <div className="dashboard-conv-meta">{c.equipoNombre} &middot; {c.lugar || 'Sin lugar'}</div>
+                </div>
+                <div className="dashboard-conv-fecha">{formatFecha(c.fecha)}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!cargando && pendientes.length > 0 && (
+        <div className="dashboard-section">
+          <h3 className="section-title">Pendientes de confirmar</h3>
+          {pendientes.map((c, i) => (
+            <div key={c.id} className="card card-clickable stagger-item dashboard-conv-card" onClick={() => navigate('/convocatoria/' + c.id)} style={{ animationDelay: `${i * 50}ms` }}>
+              <div className="dashboard-conv-row">
+                <div>
+                  <div className="dashboard-conv-titulo">{c.titulo}</div>
+                  <div className="dashboard-conv-meta">{c.equipoNombre}</div>
+                </div>
+                <span className="badge badge-pendiente">Pendiente</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div style={{ marginBottom: '24px' }}>
         <button className="btn btn-outline" onClick={() => navigate('/calendario')}>
