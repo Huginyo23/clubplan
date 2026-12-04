@@ -55,7 +55,16 @@ function Calendario() {
         <h2>Calendario</h2>
       </div>
 
-      {cargando && <div className="loading-state">Cargando calendario...</div>}
+      {cargando && (
+        <div className="card">
+          <div className="skeleton" style={{ height: '36px', width: '200px', margin: '0 auto 20px', borderRadius: '8px' }} />
+          <div className="calendario-grid">
+            {Array.from({ length: 35 }, (_, i) => (
+              <div key={i} className="skeleton" style={{ height: '60px', borderRadius: '8px' }} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {!cargando && <div className="card">
         <div className="calendario-nav">

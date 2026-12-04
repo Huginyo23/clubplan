@@ -55,7 +55,7 @@ function Dashboard() {
   return (
     <div className="container">
       {aviso && <div className="aviso-toast">{aviso}</div>}
-      <div className="hero-banner">
+      <div className="hero-banner" style={{ position: 'relative' }}>
         <p className="hero-saludo">{saludo}</p>
         <h2 className="hero-nombre">{user?.nombre || 'Usuario'}</h2>
         <p className="hero-info">
@@ -117,7 +117,13 @@ function Dashboard() {
         </form>
       )}
 
-      {cargando && <div className="loading-state">Cargando equipos...</div>}
+      {cargando && (
+        <div className="grid" style={{ marginTop: '14px' }}>
+          {[1,2,3].map(i => (
+            <div key={i} className="skeleton-card skeleton" style={{ height: '100px' }} />
+          ))}
+        </div>
+      )}
 
       <div className="grid" style={{ marginTop: '14px' }}>
         {!cargando && equipos.map((equipo, i) => (

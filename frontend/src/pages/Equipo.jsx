@@ -133,7 +133,13 @@ function Equipo() {
     return { dia, hora }
   }
 
-  if (cargando) return <div className="container"><div className="loading-state">Cargando equipo...</div></div>
+  if (cargando) return (
+    <div className="container">
+      <div className="skeleton" style={{ height: '140px', borderRadius: 'var(--radio-lg)', marginBottom: '24px' }} />
+      <div className="skeleton-card skeleton" style={{ height: '200px' }} />
+      <div className="skeleton-card skeleton" style={{ height: '120px' }} />
+    </div>
+  )
   if (!equipo) return <div className="container"><div className="loading-state">Equipo no encontrado</div></div>
 
   return (

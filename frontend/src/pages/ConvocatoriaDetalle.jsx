@@ -59,7 +59,15 @@ ${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No 
   const rechazados = asistencias.filter(a => a.estado === 'RECHAZADO')
   const pendientesL = asistencias.filter(a => a.estado === 'PENDIENTE')
 
-  if (cargando) return <div className="container"><p>Cargando...</p></div>
+  if (cargando) return (
+    <div className="container">
+      <div className="skeleton" style={{ width: '100px', height: '36px', borderRadius: '10px', marginBottom: '16px' }} />
+      <div className="skeleton" style={{ height: '60px', marginBottom: '20px' }} />
+      <div className="stat-cards">
+        {[1,2,3].map(i => <div key={i} className="stat-card skeleton" style={{ height: '70px' }} />)}
+      </div>
+    </div>
+  )
 
   return (
     <div className="container">

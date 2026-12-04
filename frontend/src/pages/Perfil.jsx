@@ -60,7 +60,12 @@ function Perfil() {
         <h2>Mi perfil</h2>
       </div>
 
-      {cargando && <div className="loading-state">Cargando perfil...</div>}
+      {cargando && (
+        <div>
+          <div className="skeleton" style={{ height: '200px', borderRadius: 'var(--radio-lg)', marginBottom: '20px' }} />
+          <div className="skeleton-card skeleton" style={{ height: '250px' }} />
+        </div>
+      )}
 
       {!cargando && <div className="hero-banner hero-banner-center">
         <div className="perfil-avatar-wrap">
