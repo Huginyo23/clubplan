@@ -93,25 +93,33 @@ function Dashboard() {
   return (
     <div className="container">
       {aviso && <div className="aviso-toast">{aviso}</div>}
-      <div className="hero-banner" style={{ position: 'relative' }}>
-        <p className="hero-saludo">{saludo}</p>
-        <h2 className="hero-nombre">{user?.nombre || 'Usuario'}</h2>
-        <p className="hero-info">
-          {equipos.length} {equipos.length === 1 ? 'equipo' : 'equipos'} &middot; {totalJugadores} jugadores
-        </p>
+      <div className="hero-banner hero-banner-avatar">
+        <div className="hero-avatar" style={{ background: avatarColor(user?.nombre || '') }}>
+          {user?.foto ? <img src={user.foto} alt="" className="hero-avatar-img" /> : (user?.nombre?.charAt(0).toUpperCase() || 'U')}
+        </div>
+        <div className="hero-text">
+          <p className="hero-saludo">{saludo}</p>
+          <h2 className="hero-nombre">{user?.nombre || 'Usuario'}</h2>
+          <p className="hero-info">
+            {equipos.length} {equipos.length === 1 ? 'equipo' : 'equipos'} &middot; {totalJugadores} jugadores
+          </p>
+        </div>
       </div>
 
       <div className="stat-cards">
-        <div className="stat-card stagger-item">
-          <div className="stat-number" style={{ color: 'var(--primary)' }}>{equipos.length}</div>
+        <div className="stat-card stat-card-purple stagger-item">
+          <svg className="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
+          <div className="stat-number">{equipos.length}</div>
           <p>{equipos.length === 1 ? 'Equipo' : 'Equipos'}</p>
         </div>
-        <div className="stat-card stagger-item">
-          <div className="stat-number" style={{ color: 'var(--accent)' }}>{totalJugadores}</div>
+        <div className="stat-card stat-card-teal stagger-item">
+          <svg className="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+          <div className="stat-number">{totalJugadores}</div>
           <p>Jugadores</p>
         </div>
-        <div className="stat-card stagger-item">
-          <div className="stat-number" style={{ color: 'var(--amarillo)' }}>{proximas.length}</div>
+        <div className="stat-card stat-card-amber stagger-item">
+          <svg className="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+          <div className="stat-number">{proximas.length}</div>
           <p>Próximas</p>
         </div>
       </div>
@@ -150,10 +158,21 @@ function Dashboard() {
         </div>
       )}
 
-      <div style={{ marginBottom: '24px' }}>
-        <button className="btn btn-outline" onClick={() => navigate('/calendario')}>
-          &#128197; Ver calendario
-        </button>
+      <div className="quick-links">
+        <div className="quick-link stagger-item" onClick={() => navigate('/calendario')}>
+          <svg className="quick-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5m-9-6h.008v.008H12v-.008zM12 15h.008v.008H12V15zm0 2.25h.008v.008H12v-.008zM9.75 15h.008v.008H9.75V15zm0 2.25h.008v.008H9.75v-.008zM7.5 15h.008v.008H7.5V15zm0 2.25h.008v.008H7.5v-.008zm6.75-4.5h.008v.008h-.008v-.008zm0 2.25h.008v.008h-.008V15zm0 2.25h.008v.008h-.008v-.008zm2.25-4.5h.008v.008H16.5v-.008zm0 2.25h.008v.008H16.5V15z"/></svg>
+          <span>Calendario</span>
+        </div>
+        <div className="quick-link stagger-item" onClick={() => navigate('/perfil')}>
+          <svg className="quick-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Mi perfil</span>
+        </div>
+        {user?.rol === 'ENTRENADOR' && (
+          <div className="quick-link stagger-item" onClick={() => setCreando(true)}>
+            <svg className="quick-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span>Crear equipo</span>
+          </div>
+        )}
       </div>
 
       <div className="flex-between">
@@ -197,10 +216,11 @@ function Dashboard() {
         {!cargando && equipos.map((equipo, i) => {
           const stats = convsPorEquipo[equipo.id]
           const jugadores = equipo.jugadores || []
+          const deporteColor = DEPORTES[equipo.deporte]?.color || DEPORTES.futbol.color
           return (
-            <div key={equipo.id} className="card card-clickable stagger-item" onClick={() => navigate('/equipo/' + equipo.id)} style={{ position: 'relative', animationDelay: `${i * 50}ms` }}>
+            <div key={equipo.id} className="card card-clickable equipo-card-v2 stagger-item" onClick={() => navigate('/equipo/' + equipo.id)} style={{ borderLeft: `4px solid ${deporteColor}`, animationDelay: `${i * 50}ms` }}>
               <div className="equipo-card-layout">
-                <div className="card-icon card-icon-purple">
+                <div className="card-icon" style={{ background: deporteColor + '18', color: deporteColor }}>
                   {DEPORTES[equipo.deporte]?.emoji || DEPORTES.futbol.emoji}
                 </div>
                 <div className="equipo-card-info">
@@ -220,12 +240,12 @@ function Dashboard() {
                   </div>
                 )}
                 {stats?.futuras > 0 && (
-                  <span className="equipo-card-badge">{stats.futuras} próx.</span>
+                  <span className="equipo-card-badge" style={{ color: deporteColor, background: deporteColor + '12' }}>{stats.futuras} próx.</span>
                 )}
               </div>
               {user?.rol === 'ENTRENADOR' && equipo.entrenador?.id === user?.id && (
-                <button className="btn btn-danger btn-corner" onClick={e => handleEliminar(e, equipo.id)}>
-                  Eliminar
+                <button className="equipo-card-delete" onClick={e => handleEliminar(e, equipo.id)} title="Eliminar equipo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="16" height="16"><path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                 </button>
               )}
             </div>

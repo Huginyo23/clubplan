@@ -824,6 +824,94 @@ input, textarea, select { caret-color: var(--primary); }
   position: relative;
 }
 
+.stat-icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  opacity: 0.5;
+  position: relative;
+}
+
+.stat-card-purple { background: rgba(108,92,231,0.06); border-color: rgba(108,92,231,0.15); }
+.stat-card-purple .stat-number { color: var(--primary); }
+.stat-card-purple .stat-icon { color: var(--primary); }
+
+.stat-card-teal { background: rgba(0,206,201,0.06); border-color: rgba(0,206,201,0.15); }
+.stat-card-teal .stat-number { color: var(--accent); }
+.stat-card-teal .stat-icon { color: var(--accent); }
+
+.stat-card-amber { background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.15); }
+.stat-card-amber .stat-number { color: var(--amarillo); }
+.stat-card-amber .stat-icon { color: var(--amarillo); }
+
+.quick-links {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.quick-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 10px;
+  border-radius: var(--radio);
+  background: var(--fondo-elevado);
+  border: 1px solid var(--borde);
+  cursor: pointer;
+  transition: all 200ms var(--ease-out);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.quick-link:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+  box-shadow: var(--sombra-md);
+  transform: translateY(-2px);
+}
+
+.quick-link-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.equipo-card-v2 {
+  position: relative;
+  border-left-width: 4px;
+  border-left-style: solid;
+}
+
+.equipo-card-delete {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: all 200ms var(--ease-out);
+}
+
+.equipo-card-v2:hover .equipo-card-delete {
+  opacity: 1;
+}
+
+.equipo-card-delete:hover {
+  background: var(--rojo-bg);
+  color: var(--rojo);
+}
+
 .btn-back {
   margin-bottom: 16px;
   padding: 8px 16px;
@@ -876,6 +964,37 @@ input, textarea, select { caret-color: var(--primary); }
 .hero-banner-center {
   text-align: center;
   padding: 32px;
+}
+
+.hero-banner-avatar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: white;
+  border: 3px solid rgba(255,255,255,0.3);
+  flex-shrink: 0;
+}
+
+.hero-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hero-text {
+  min-width: 0;
 }
 
 .hero-saludo {
@@ -2107,8 +2226,21 @@ input, textarea, select { caret-color: var(--primary); }
   border-color: var(--borde);
 }
 
+[data-theme="dark"] .stat-card-purple { background: rgba(108,92,231,0.1); border-color: rgba(108,92,231,0.2); }
+[data-theme="dark"] .stat-card-teal { background: rgba(0,206,201,0.1); border-color: rgba(0,206,201,0.2); }
+[data-theme="dark"] .stat-card-amber { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.2); }
+
 [data-theme="dark"] .stat-card::before {
   opacity: 0.4;
+}
+
+[data-theme="dark"] .quick-link {
+  background: var(--fondo-elevado);
+  border-color: var(--borde);
+}
+
+[data-theme="dark"] .equipo-card-delete:hover {
+  background: rgba(239,68,68,0.15);
 }
 
 [data-theme="dark"] .empty-state {
@@ -2207,7 +2339,12 @@ input, textarea, select { caret-color: var(--primary); }
   .login-form-side { padding: 32px 24px; }
   .hero-banner { padding: 20px; }
   .hero-banner-center { padding: 24px; }
+  .hero-banner-avatar { gap: 14px; }
+  .hero-avatar { width: 50px; height: 50px; font-size: 1.2rem; }
   .hero-nombre { font-size: 1.4rem; }
+  .quick-link span { font-size: 0.7rem; }
+  .quick-link { padding: 12px 6px; }
+  .equipo-card-delete { opacity: 1; }
   .crear-form-row { flex-direction: column; }
   .crear-form-deporte { width: 100%; }
   .calendario-celda { min-height: 50px; }
