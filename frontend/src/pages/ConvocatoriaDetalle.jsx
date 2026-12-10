@@ -31,27 +31,52 @@ function ConvocatoriaDetalle() {
     mostrarAviso(estado === 'CONFIRMADO' ? 'Asistencia confirmada' : 'Respuesta guardada')
   }
 
-  function exportarPDF() {
+  async function exportarPDF() {
+    const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
     const fecha = info ? new Date(info.fecha).toLocaleString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Convocatoria - ${info?.titulo || ''}</title>
-<style>body{font-family:Arial,sans-serif;padding:40px;color:#1a1a2e}h1{font-size:1.5rem;margin-bottom:4px}
-.info{color:#6b7280;margin-bottom:20px;font-size:0.9rem}table{width:100%;border-collapse:collapse;margin-top:16px}
-th,td{border:1px solid #e5e7eb;padding:10px 14px;text-align:left;font-size:0.9rem}th{background:#f8f9fe;font-weight:700}
-.conf{color:#065f46;background:#e8faf9}.rech{color:#991b1b;background:#fff0f0}.pend{color:#92400e;background:#fef9e7}
-h2{font-size:1.1rem;margin-top:24px;margin-bottom:8px}</style></head><body>
-<h1>${info?.titulo || 'Convocatoria'}</h1>
-<div class="info"><strong>${info?.equipoNombre || ''}</strong><br>${fecha}<br>${info?.lugar || ''}</div>
-${info?.descripcion ? '<p>' + info.descripcion + '</p>' : ''}
-<h2>Jugadores convocados (${asistencias.length})</h2>
-<table><tr><th>Jugador</th><th>Estado</th></tr>
-${confirmados.map(a => '<tr class="conf"><td>' + a.jugador.nombre + '</td><td>Confirmado</td></tr>').join('')}
-${pendientesL.map(a => '<tr class="pend"><td>' + a.jugador.nombre + '</td><td>Pendiente</td></tr>').join('')}
-${rechazados.map(a => '<tr class="rech"><td>' + a.jugador.nombre + '</td><td>No va</td></tr>').join('')}
-</table><p style="margin-top:24px;font-size:0.8rem;color:#6b7280">Generado con ClubPlan</p></body></html>`
-    const w = window.open('', '_blank')
-    w.document.write(html)
-    w.document.close()
-    w.print()
+    const doc = new jsPDF()
+    let y = 20
+    doc.setFontSize(18)
+    doc.setFont('helvetica', 'bold')
+    doc.text(info?.titulo || 'Convocatoria', 14, y)
+    y += 8
+    doc.setFontSize(11)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(107, 114, 128)
+    const lineas = [info?.equipoNombre, fecha, info?.lugar].filter(Boolean)
+    lineas.forEach(l => { doc.text(l, 14, y); y += 6 })
+    doc.setTextColor(26, 26, 46)
+    if (info?.descripcion) {
+      y += 2
+      const texto = doc.splitTextToSize(info.descripcion, 180)
+      doc.text(texto, 14, y)
+      y += texto.length * 6
+    }
+    y += 6
+    doc.setFontSize(13)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Jugadores convocados (' + asistencias.length + ')', 14, y)
+    const filas = [
+      ...confirmados.map(a => [a.jugador.nombre, 'Confirmado']),
+      ...pendientesL.map(a => [a.jugador.nombre, 'Pendiente']),
+      ...rechazados.map(a => [a.jugador.nombre, 'No va']),
+    ]
+    const colores = { Confirmado: [232, 250, 249], Pendiente: [254, 249, 231], 'No va': [255, 240, 240] }
+    autoTable(doc, {
+      startY: y + 4,
+      head: [['Jugador', 'Estado']],
+      body: filas,
+      headStyles: { fillColor: [74, 64, 168] },
+      didParseCell: d => {
+        if (d.section === 'body') d.cell.styles.fillColor = colores[d.row.raw[1]]
+      },
+    })
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(107, 114, 128)
+    doc.text('Generado con ClubPlan', 14, doc.lastAutoTable.finalY + 10)
+    const nombre = (info?.titulo || 'convocatoria').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()
+    doc.save('convocatoria-' + nombre + '.pdf')
   }
 
   const miAsistencia = asistencias.find(a => a.jugador.id === user?.id)
