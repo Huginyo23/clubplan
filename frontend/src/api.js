@@ -79,8 +79,8 @@ export function getEquipo(id) {
   return request('/equipos/' + id)
 }
 
-export function editarEquipo(id, nombre, deporte) {
-  return request('/equipos/' + id, { method: 'PUT', body: JSON.stringify({ nombre, deporte }) })
+export function editarEquipo(id, nombre, deporte, color, escudo) {
+  return request('/equipos/' + id, { method: 'PUT', body: JSON.stringify({ nombre, deporte, color, escudo }) })
 }
 
 export function addJugador(equipoId, email) {

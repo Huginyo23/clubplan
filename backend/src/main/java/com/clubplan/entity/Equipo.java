@@ -39,4 +39,9 @@ public class Equipo {
     private Set<Usuario> jugadores = new HashSet<>();
 
     private Long capitanId;
+
+    private String color;
+
+    @Column(columnDefinition = "CLOB")
+    private String escudo;
 }

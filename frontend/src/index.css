@@ -1756,6 +1756,121 @@ input, textarea, select { caret-color: var(--primary); }
   color: var(--texto);
 }
 
+.color-picker-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-picker-input {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 2px;
+  cursor: pointer;
+  background: none;
+}
+
+.color-picker-hex {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.escudo-upload-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.escudo-preview-mini {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: var(--radio);
+  border: 1px solid var(--borde);
+}
+
+.equipo-hero-escudo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.2));
+}
+
+.historial-section {
+  margin-bottom: 20px;
+}
+
+.historial-resumen {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.historial-stat {
+  flex: 1;
+  text-align: center;
+  padding: 14px 8px;
+  border-radius: var(--radio);
+  background: var(--fondo);
+  border: 1px solid var(--borde-sutil);
+}
+
+.historial-stat-num {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.historial-stat-label {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.historial-victoria .historial-stat-num { color: var(--accent); }
+.historial-empate .historial-stat-num { color: var(--amarillo); }
+.historial-derrota .historial-stat-num { color: var(--rojo); }
+
+.historial-timeline {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+}
+
+.historial-dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+}
+
+.historial-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.historial-dot:hover {
+  transform: scale(1.4);
+}
+
+.historial-dot-victoria { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.historial-dot-empate { background: var(--amarillo); box-shadow: 0 0 8px var(--amarillo); }
+.historial-dot-derrota { background: var(--rojo); box-shadow: 0 0 8px var(--rojo); }
+
+.historial-score {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+
 .conv-layout {
   display: flex;
   align-items: center;

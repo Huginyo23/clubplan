@@ -17,6 +17,8 @@ function Equipo() {
   const [editando, setEditando] = useState(false)
   const [editNombre, setEditNombre] = useState('')
   const [editDeporte, setEditDeporte] = useState('')
+  const [editColor, setEditColor] = useState('#6C5CE7')
+  const [editEscudo, setEditEscudo] = useState(null)
   const [stats, setStats] = useState(null)
   const [verStats, setVerStats] = useState(false)
   const [mensajes, setMensajes] = useState([])
@@ -91,9 +93,18 @@ function Equipo() {
     })
   }
 
+  function handleEscudo(e) {
+    const file = e.target.files[0]
+    if (!file) return
+    if (file.size > 500000) { mostrarAviso('El escudo no puede superar 500 KB'); return }
+    const reader = new FileReader()
+    reader.onload = () => setEditEscudo(reader.result)
+    reader.readAsDataURL(file)
+  }
+
   async function handleEditar(e) {
     e.preventDefault()
-    await editarEquipo(id, editNombre, editDeporte)
+    await editarEquipo(id, editNombre, editDeporte, editColor, editEscudo)
     setEditando(false)
     getEquipo(id).then(setEquipo)
     mostrarAviso('Equipo actualizado')
@@ -102,6 +113,8 @@ function Equipo() {
   function abrirEditar() {
     setEditNombre(equipo.nombre)
     setEditDeporte(equipo.deporte || 'futbol')
+    setEditColor(equipo.color || '#6C5CE7')
+    setEditEscudo(equipo.escudo || null)
     setEditando(true)
   }
 
@@ -150,10 +163,14 @@ function Equipo() {
 
       {aviso && <div className="aviso-toast">{aviso}</div>}
 
-      <div className="equipo-hero">
+      <div className="equipo-hero" style={equipo.color ? { '--equipo-color': equipo.color, background: `linear-gradient(135deg, ${equipo.color}, ${equipo.color}dd)` } : undefined}>
         <div className="equipo-hero-emoji">{dep.emoji}</div>
         <div className="equipo-hero-layout">
-          <div className="equipo-hero-icon">{dep.emoji}</div>
+          {equipo.escudo ? (
+            <img src={equipo.escudo} alt="Escudo" className="equipo-hero-escudo" />
+          ) : (
+            <div className="equipo-hero-icon">{dep.emoji}</div>
+          )}
           <div style={{ flex: 1 }}>
             <h2 className="equipo-hero-name">{equipo.nombre}</h2>
             <p className="equipo-hero-info">
@@ -179,6 +196,26 @@ function Equipo() {
                     <option key={key} value={key} style={{ color: '#1A1A2E' }}>{d.emoji} {d.nombre}</option>
                   ))}
                 </select>
+              </div>
+            </div>
+            <div className="equipo-edit-row">
+              <div>
+                <label className="equipo-edit-label">Color del equipo</label>
+                <div className="color-picker-wrap">
+                  <input type="color" value={editColor} onChange={e => setEditColor(e.target.value)} className="color-picker-input" />
+                  <span className="color-picker-hex">{editColor}</span>
+                </div>
+              </div>
+              <div style={{ flex: 1 }}>
+                <label className="equipo-edit-label">Escudo</label>
+                <div className="escudo-upload-wrap">
+                  {editEscudo && <img src={editEscudo} alt="Escudo" className="escudo-preview-mini" />}
+                  <label className="btn btn-outline btn-sm escudo-upload-btn">
+                    {editEscudo ? 'Cambiar' : 'Subir escudo'}
+                    <input type="file" accept="image/*" onChange={handleEscudo} style={{ display: 'none' }} />
+                  </label>
+                  {editEscudo && <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditEscudo(null)}>Quitar</button>}
+                </div>
               </div>
             </div>
             <div className="equipo-edit-actions">
@@ -274,6 +311,50 @@ function Equipo() {
           </div>
         </div>
       )}
+
+      {(() => {
+        const conResultado = convocatorias.filter(c => c.resultado)
+        if (conResultado.length === 0) return null
+        const partidos = [...conResultado].reverse().map(c => {
+          const partes = c.resultado.split('-').map(Number)
+          const local = partes[0] || 0
+          const visitante = partes[1] || 0
+          let res = 'empate'
+          if (local > visitante) res = 'victoria'
+          else if (local < visitante) res = 'derrota'
+          return { ...c, local, visitante, res }
+        })
+        const victorias = partidos.filter(p => p.res === 'victoria').length
+        const empates = partidos.filter(p => p.res === 'empate').length
+        const derrotas = partidos.filter(p => p.res === 'derrota').length
+        return (
+          <div className="card section-card historial-section">
+            <h3 className="section-title">Historial de resultados</h3>
+            <div className="historial-resumen">
+              <div className="historial-stat historial-victoria">
+                <span className="historial-stat-num">{victorias}</span>
+                <span className="historial-stat-label">Victorias</span>
+              </div>
+              <div className="historial-stat historial-empate">
+                <span className="historial-stat-num">{empates}</span>
+                <span className="historial-stat-label">Empates</span>
+              </div>
+              <div className="historial-stat historial-derrota">
+                <span className="historial-stat-num">{derrotas}</span>
+                <span className="historial-stat-label">Derrotas</span>
+              </div>
+            </div>
+            <div className="historial-timeline">
+              {partidos.map((p, i) => (
+                <div key={p.id || i} className={`historial-dot-wrap`} title={`${p.titulo}: ${p.resultado}`}>
+                  <div className={`historial-dot historial-dot-${p.res}`} />
+                  <span className="historial-score">{p.resultado}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })()}
 
       <div className="flex-between" style={{ marginBottom: '16px' }}>
         <h3 className="section-title">Convocatorias</h3>

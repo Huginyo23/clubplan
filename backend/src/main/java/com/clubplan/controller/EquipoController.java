@@ -91,6 +91,8 @@ public class EquipoController {
                 .map(equipo -> {
                     if (body.containsKey("nombre")) equipo.setNombre(body.get("nombre"));
                     if (body.containsKey("deporte")) equipo.setDeporte(body.get("deporte"));
+                    if (body.containsKey("color")) equipo.setColor(body.get("color"));
+                    if (body.containsKey("escudo")) equipo.setEscudo(body.get("escudo"));
                     equipoRepository.save(equipo);
                     return ResponseEntity.ok(Map.of("mensaje", "Equipo actualizado"));
                 })
@@ -108,6 +110,8 @@ public class EquipoController {
                     data.put("entrenador", Map.of("id", equipo.getEntrenador().getId(), "nombre", equipo.getEntrenador().getNombre()));
                     data.put("jugadores", equipo.getJugadores().stream().map(j -> Map.of("id", j.getId(), "nombre", j.getNombre(), "email", j.getEmail())).toList());
                     data.put("capitanId", equipo.getCapitanId());
+                    data.put("color", equipo.getColor());
+                    data.put("escudo", equipo.getEscudo());
                     return ResponseEntity.ok(data);
                 })
                 .orElse(ResponseEntity.notFound().build());
