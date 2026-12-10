@@ -1,35 +1,39 @@
-import { useState } from 'react'
+import { useState, memo } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { register, setToken, setUser } from '../api'
 
 const SPORTS = ['⚽', '🏀', '🏐', '🎾', '🏈', '⚾', '🏓', '🏸', '🥅', '🏆']
 
-function FloatingBalls() {
-  const balls = Array.from({ length: 18 }, (_, i) => {
-    const emoji = SPORTS[i % SPORTS.length]
-    const size = 32 + Math.random() * 40
-    const left = Math.random() * 100
-    const top = Math.random() * 100
-    const delay = Math.random() * 8
-    const duration = 14 + Math.random() * 12
-    return (
-      <span
-        key={i}
-        className="floating-ball"
-        style={{
-          fontSize: size + 'px',
-          left: left + '%',
-          top: top + '%',
-          animationDelay: delay + 's',
-          animationDuration: duration + 's',
-        }}
-      >
-        {emoji}
-      </span>
-    )
-  })
-  return <div className="floating-balls">{balls}</div>
-}
+const BALLS = Array.from({ length: 18 }, (_, i) => ({
+  emoji: SPORTS[i % SPORTS.length],
+  size: 32 + Math.random() * 40,
+  left: Math.random() * 100,
+  top: Math.random() * 100,
+  delay: Math.random() * 8,
+  duration: 14 + Math.random() * 12,
+}))
+
+const FloatingBalls = memo(function FloatingBalls() {
+  return (
+    <div className="floating-balls">
+      {BALLS.map((b, i) => (
+        <span
+          key={i}
+          className="floating-ball"
+          style={{
+            fontSize: b.size + 'px',
+            left: b.left + '%',
+            top: b.top + '%',
+            animationDelay: b.delay + 's',
+            animationDuration: b.duration + 's',
+          }}
+        >
+          {b.emoji}
+        </span>
+      ))}
+    </div>
+  )
+})
 
 function Register() {
   const [nombre, setNombre] = useState('')
