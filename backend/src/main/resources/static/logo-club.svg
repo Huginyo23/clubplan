@@ -1,19 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230" fill="none">
   <defs>
-    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="g1" x1="0" y1="0" x2="200" y2="230" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#7B6FE0"/>
-      <stop offset="50%" stop-color="#5B4FC7"/>
+      <stop offset="45%" stop-color="#5B4FC7"/>
       <stop offset="100%" stop-color="#1AAB9B"/>
     </linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
+    <linearGradient id="g2" x1="100" y1="0" x2="100" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.2)"/>
       <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
     </linearGradient>
+    <clipPath id="clip">
+      <path d="M100 8 L184 38 C188 39.5 190 43 190 47 L190 108 C190 158 148 192 100 218 C52 192 10 158 10 108 L10 47 C10 43 12 39.5 16 38 Z"/>
+    </clipPath>
   </defs>
-  <path d="M60 8 L105 28 Q108 30 108 33 L108 58 Q108 85 60 112 Q12 85 12 58 L12 33 Q12 30 15 28 Z" fill="url(#shield)"/>
-  <path d="M60 8 L105 28 Q108 30 108 33 L108 58 Q108 85 60 112 Q12 85 12 58 L12 33 Q12 30 15 28 Z" fill="url(#shine)"/>
-  <path d="M60 16 L99 33 L99 58 Q99 80 60 104 Q21 80 21 58 L21 33 Z" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
-  <text x="60" y="72" text-anchor="middle" font-family="'DM Serif Display', Georgia, serif" font-size="42" font-weight="400" fill="white" letter-spacing="-1">CP</text>
-  <circle cx="88" cy="30" r="8" fill="#1AAB9B" opacity="0.9"/>
-  <path d="M85 30 L87 32.5 L91.5 27.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M100 8 L184 38 C188 39.5 190 43 190 47 L190 108 C190 158 148 192 100 218 C52 192 10 158 10 108 L10 47 C10 43 12 39.5 16 38 Z" fill="url(#g1)"/>
+  <path d="M100 8 L184 38 C188 39.5 190 43 190 47 L190 108 C190 158 148 192 100 218 C52 192 10 158 10 108 L10 47 C10 43 12 39.5 16 38 Z" fill="url(#g2)"/>
+  <rect x="0" y="0" width="200" height="115" fill="rgba(255,255,255,0.06)" clip-path="url(#clip)"/>
+  <path d="M100 20 L176 46 L176 108 C176 150 142 182 100 206 C58 182 24 150 24 108 L24 46 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+  <text x="58" y="140" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="96" font-weight="800" fill="white" letter-spacing="-6" opacity="0.95">C</text>
+  <text x="106" y="140" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="96" font-weight="300" fill="white" letter-spacing="-6" opacity="0.7">P</text>
 </svg>
