@@ -2,6 +2,35 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { register, setToken, setUser } from '../api'
 
+const SPORTS = ['⚽', '🏀', '🏐', '🎾', '🏈', '⚾', '🏓', '🏸', '🥅', '🏆']
+
+function FloatingBalls() {
+  const balls = Array.from({ length: 14 }, (_, i) => {
+    const emoji = SPORTS[i % SPORTS.length]
+    const size = 20 + Math.random() * 28
+    const left = Math.random() * 100
+    const top = Math.random() * 100
+    const delay = Math.random() * 8
+    const duration = 12 + Math.random() * 10
+    return (
+      <span
+        key={i}
+        className="floating-ball"
+        style={{
+          fontSize: size + 'px',
+          left: left + '%',
+          top: top + '%',
+          animationDelay: delay + 's',
+          animationDuration: duration + 's',
+        }}
+      >
+        {emoji}
+      </span>
+    )
+  })
+  return <div className="floating-balls">{balls}</div>
+}
+
 function Register() {
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
@@ -11,6 +40,7 @@ function Register() {
   const [loading, setLoading] = useState(false)
   const [showPass, setShowPass] = useState(false)
   const [shake, setShake] = useState(false)
+  const [focused, setFocused] = useState(null)
   const navigate = useNavigate()
 
   async function handleSubmit(e) {
@@ -32,36 +62,22 @@ function Register() {
   }
 
   return (
-    <div className="login-split">
-      <div className="login-brand">
-        <div className="login-brand-content">
-          <div className="login-brand-logo">
-            <img src="/logo.webp" alt="ClubPlan" />
-          </div>
-          <h1 className="login-brand-title">ClubPlan</h1>
-          <p className="login-brand-desc">Gestiona tus equipos, convocatorias y asistencia en un solo lugar.</p>
-          <div className="login-brand-features">
-            <div className="login-feature">
-              <svg className="login-feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Convocatorias en segundos</span>
-            </div>
-            <div className="login-feature">
-              <svg className="login-feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Control de asistencia</span>
-            </div>
-            <div className="login-feature">
-              <svg className="login-feature-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Seguimiento de ligas</span>
-            </div>
-          </div>
-        </div>
-        <p className="login-brand-footer">ClubPlan &copy; 2026</p>
+    <div className="auth-page">
+      <div className="auth-bg">
+        <div className="auth-gradient" />
+        <div className="auth-mesh" />
+        <FloatingBalls />
       </div>
 
-      <div className="login-form-side">
-        <div className={'login-form-wrap' + (shake ? ' login-shake' : '')}>
-          <h2 className="login-form-title">Crear cuenta</h2>
-          <p className="login-form-subtitle">Regístrate para empezar a gestionar tu equipo</p>
+      <div className="auth-container">
+        <div className={'auth-card auth-card-register' + (shake ? ' login-shake' : '')}>
+          <div className="auth-card-header">
+            <div className="auth-logo">
+              <img src="/logo.webp" alt="ClubPlan" />
+            </div>
+            <h1 className="auth-title">Únete al equipo</h1>
+            <p className="auth-subtitle">Crea tu cuenta en ClubPlan</p>
+          </div>
 
           {error && (
             <div className="login-error">
@@ -74,44 +90,123 @@ function Register() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className={'auth-field' + (focused === 'nombre' ? ' auth-field-focus' : '')}>
               <label>Nombre</label>
-              <input value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Tu nombre" required />
+              <div className="auth-input-wrap">
+                <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <input
+                  value={nombre}
+                  onChange={e => setNombre(e.target.value)}
+                  onFocus={() => setFocused('nombre')}
+                  onBlur={() => setFocused(null)}
+                  placeholder="Tu nombre"
+                  required
+                />
+              </div>
             </div>
-            <div className="form-group">
+
+            <div className={'auth-field' + (focused === 'email' ? ' auth-field-focus' : '')}>
               <label>Email</label>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" required />
+              <div className="auth-input-wrap">
+                <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  onFocus={() => setFocused('email')}
+                  onBlur={() => setFocused(null)}
+                  placeholder="tu@email.com"
+                  required
+                />
+              </div>
             </div>
-            <div className="form-group">
+
+            <div className={'auth-field' + (focused === 'pass' ? ' auth-field-focus' : '')}>
               <label>Contraseña</label>
-              <div className="pass-wrap">
-                <input type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Tu contraseña" required />
-                <button type="button" className="pass-toggle" onClick={() => setShowPass(!showPass)}>
-                  {showPass ? 'Ocultar' : 'Ver'}
+              <div className="auth-input-wrap">
+                <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  onFocus={() => setFocused('pass')}
+                  onBlur={() => setFocused(null)}
+                  placeholder="Tu contraseña"
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-pass-toggle"
+                  onClick={() => setShowPass(!showPass)}
+                  aria-label={showPass ? 'Ocultar' : 'Mostrar'}
+                >
+                  {showPass ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
-            <div className="form-group">
+
+            <div className={'auth-field' + (focused === 'rol' ? ' auth-field-focus' : '')}>
               <label>Rol</label>
-              <select value={rol} onChange={e => setRol(e.target.value)}>
-                <option value="ENTRENADOR">Entrenador</option>
-                <option value="JUGADOR">Jugador</option>
-              </select>
+              <div className="auth-input-wrap auth-select-wrap">
+                <svg className="auth-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <select
+                  value={rol}
+                  onChange={e => setRol(e.target.value)}
+                  onFocus={() => setFocused('rol')}
+                  onBlur={() => setFocused(null)}
+                >
+                  <option value="ENTRENADOR">Entrenador</option>
+                  <option value="JUGADOR">Jugador</option>
+                </select>
+              </div>
             </div>
-            <button type="submit" className="btn btn-login" disabled={loading}>
+
+            <button type="submit" className="auth-submit" disabled={loading}>
               {loading ? (
                 <span className="login-loading">
                   <span className="login-spinner" />
                   Creando cuenta...
                 </span>
-              ) : 'Registrarme'}
+              ) : (
+                <>
+                  Crear cuenta
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </>
+              )}
             </button>
           </form>
-          <div className="login-divider"><span>o</span></div>
-          <p className="login-register">
-            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
-          </p>
+
+          <div className="auth-footer">
+            <span>¿Ya tienes cuenta?</span>
+            <Link to="/login" className="auth-link">Iniciar sesión</Link>
+          </div>
         </div>
       </div>
     </div>
