@@ -81,11 +81,12 @@ function Login() {
       <div className="auth-container">
         <div className={'auth-card' + (shake ? ' login-shake' : '')}>
           <div className="auth-card-header">
-            <div className="auth-logo">
-              <img src="/logo.webp" alt="ClubPlan" />
+            <div className="auth-logo-row">
+              <span className="auth-logo-icon">⚡</span>
+              <span className="auth-logo-text">ClubPlan</span>
             </div>
             <h1 className="auth-title">Bienvenido</h1>
-            <p className="auth-subtitle">Entra en tu cuenta de ClubPlan</p>
+            <p className="auth-subtitle">Entra en tu cuenta para continuar</p>
           </div>
 
           {error && (

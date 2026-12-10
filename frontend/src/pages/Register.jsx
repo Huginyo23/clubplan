@@ -72,11 +72,12 @@ function Register() {
       <div className="auth-container">
         <div className={'auth-card auth-card-register' + (shake ? ' login-shake' : '')}>
           <div className="auth-card-header">
-            <div className="auth-logo">
-              <img src="/logo.webp" alt="ClubPlan" />
+            <div className="auth-logo-row">
+              <span className="auth-logo-icon">⚡</span>
+              <span className="auth-logo-text">ClubPlan</span>
             </div>
             <h1 className="auth-title">Únete al equipo</h1>
-            <p className="auth-subtitle">Crea tu cuenta en ClubPlan</p>
+            <p className="auth-subtitle">Crea tu cuenta para empezar</p>
           </div>
 
           {error && (
