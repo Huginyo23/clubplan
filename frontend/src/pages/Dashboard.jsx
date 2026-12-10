@@ -4,6 +4,27 @@ import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias
 import DEPORTES from '../deportes'
 import Modal from '../components/Modal'
 
+function useCountdown(targetDate) {
+  const [timeLeft, setTimeLeft] = useState(() => calcDiff(targetDate))
+  function calcDiff(date) {
+    if (!date) return null
+    const diff = new Date(date) - new Date()
+    if (diff <= 0) return null
+    return {
+      dias: Math.floor(diff / (1000 * 60 * 60 * 24)),
+      horas: Math.floor((diff / (1000 * 60 * 60)) % 24),
+      min: Math.floor((diff / (1000 * 60)) % 60),
+      seg: Math.floor((diff / 1000) % 60)
+    }
+  }
+  useEffect(() => {
+    if (!targetDate) return
+    const id = setInterval(() => setTimeLeft(calcDiff(targetDate)), 1000)
+    return () => clearInterval(id)
+  }, [targetDate])
+  return timeLeft
+}
+
 function Dashboard() {
   const [equipos, setEquipos] = useState([])
   const [nombre, setNombre] = useState('')
@@ -17,6 +38,7 @@ function Dashboard() {
   const [convsPorEquipo, setConvsPorEquipo] = useState({})
   const navigate = useNavigate()
   const user = getUser()
+  const countdown = useCountdown(proximas[0]?.fecha)
 
   function mostrarAviso(msg) {
     setAviso(msg)
@@ -123,6 +145,32 @@ function Dashboard() {
           <p>Próximas</p>
         </div>
       </div>
+
+      {!cargando && proximas.length > 0 && countdown && (
+        <div className="countdown-banner" onClick={() => navigate('/convocatoria/' + proximas[0].id)} style={{ cursor: 'pointer' }}>
+          <div className="countdown-label">Próximo evento</div>
+          <div className="countdown-titulo">{proximas[0].titulo}</div>
+          <div className="countdown-meta">{proximas[0].equipoNombre} · {proximas[0].lugar || 'Sin lugar'}</div>
+          <div className="countdown-grid">
+            <div className="countdown-item">
+              <span className="countdown-num">{countdown.dias}</span>
+              <span className="countdown-unit">días</span>
+            </div>
+            <div className="countdown-item">
+              <span className="countdown-num">{countdown.horas}</span>
+              <span className="countdown-unit">horas</span>
+            </div>
+            <div className="countdown-item">
+              <span className="countdown-num">{countdown.min}</span>
+              <span className="countdown-unit">min</span>
+            </div>
+            <div className="countdown-item">
+              <span className="countdown-num">{countdown.seg}</span>
+              <span className="countdown-unit">seg</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {!cargando && proximas.length > 0 && (
         <div className="dashboard-section">

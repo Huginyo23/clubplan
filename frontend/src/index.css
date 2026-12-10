@@ -2327,6 +2327,99 @@ input, textarea, select { caret-color: var(--primary); }
 
 .dashboard-section {
   margin-bottom: 24px;
+  animation: fadeUp 400ms var(--ease-out) both;
+}
+
+.countdown-banner {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  border-radius: var(--radio-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 400ms var(--ease-out) both;
+}
+
+.countdown-banner::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 200px;
+  height: 200px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+
+.countdown-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -10%;
+  width: 150px;
+  height: 150px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+
+.countdown-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.85;
+  font-weight: 600;
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.countdown-titulo {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+.countdown-meta {
+  font-size: 0.82rem;
+  opacity: 0.8;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.countdown-grid {
+  display: flex;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.countdown-item {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radio-sm);
+  padding: 10px 14px;
+  text-align: center;
+  min-width: 60px;
+}
+
+.countdown-num {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  display: block;
+}
+
+.countdown-unit {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
+  margin-top: 2px;
+  display: block;
 }
 
 .dashboard-conv-card {
@@ -2463,6 +2556,10 @@ input, textarea, select { caret-color: var(--primary); }
   color: var(--texto-suave);
 }
 
+[data-theme="dark"] .countdown-banner {
+  background: linear-gradient(135deg, rgba(91,79,199,0.8) 0%, rgba(26,171,155,0.8) 100%);
+}
+
 [data-theme="dark"] .stats-section {
   background: var(--fondo-elevado);
   border-color: var(--borde);
@@ -2559,6 +2656,11 @@ input, textarea, select { caret-color: var(--primary); }
   .crear-form-row { flex-direction: column; }
   .crear-form-deporte { width: 100%; }
   .calendario-celda { min-height: 50px; }
+  .countdown-banner { padding: 20px; }
+  .countdown-grid { gap: 8px; }
+  .countdown-item { min-width: 50px; padding: 8px 10px; }
+  .countdown-num { font-size: 1.2rem; }
+  .countdown-titulo { font-size: 1rem; }
 }
 
 .stagger-item {
