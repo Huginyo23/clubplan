@@ -28,5 +28,5 @@
   <path d="M100 22 L174 47 Q178 48.5 178 53 L178 110 Q178 158 100 208 Q22 158 22 110 L22 53 Q22 48.5 26 47 Z" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
 
   <text x="66" y="148" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="88" font-weight="800" fill="white" opacity="0.95">C</text>
-  <text x="134" y="148" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="88" font-weight="300" fill="white" opacity="0.65">P</text>
+  <text x="134" y="148" text-anchor="middle" font-family="'Segoe UI', system-ui, sans-serif" font-size="88" font-weight="400" fill="white" opacity="0.75">P</text>
 </svg>
