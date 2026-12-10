@@ -150,7 +150,29 @@ function Perfil() {
         </div>
       )}
 
-      {!cargando && <div className="card fade-in-up" style={{ animationDelay: '300ms' }}>
+      {!cargando && stats && stats.badges && stats.badges.length > 0 && (
+        <div className="badges-section fade-in-up" style={{ animationDelay: '200ms' }}>
+          <h3 className="stats-title">Logros</h3>
+          <div className="badges-grid">
+            {stats.badges.map((b, i) => (
+              <div key={b.id} className="badge-card fade-in-up" style={{ animationDelay: `${300 + i * 100}ms` }}>
+                <span className="badge-emoji">{b.emoji}</span>
+                <span className="badge-nombre">{b.nombre}</span>
+                <span className="badge-desc">{b.desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!cargando && stats && (!stats.badges || stats.badges.length === 0) && (
+        <div className="badges-section badges-empty fade-in-up" style={{ animationDelay: '200ms' }}>
+          <h3 className="stats-title">Logros</h3>
+          <p className="badges-hint">Confirma convocatorias para desbloquear badges</p>
+        </div>
+      )}
+
+      {!cargando && <div className="card fade-in-up" style={{ animationDelay: '400ms' }}>
         {mensaje && <p className="perfil-mensaje">{mensaje}</p>}
         <form onSubmit={handleGuardar}>
           <div className="form-group">

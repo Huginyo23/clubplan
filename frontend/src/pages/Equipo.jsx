@@ -257,6 +257,24 @@ function Equipo() {
         </div>
       )}
 
+      {stats && stats.jugadores?.length > 0 && stats.totalConvocatorias > 0 && (
+        <div className="card section-card ranking-section">
+          <h3 className="section-title">Ranking de compromiso</h3>
+          <div className="ranking-list">
+            {[...stats.jugadores].sort((a, b) => b.porcentaje - a.porcentaje || b.confirmados - a.confirmados).map((j, i) => (
+              <div key={j.id} className={`ranking-item${i < 3 ? ' ranking-top' : ''}`}>
+                <span className="ranking-pos">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`}</span>
+                <span className="ranking-name">{j.nombre}</span>
+                <div className="ranking-bar-wrap">
+                  <div className="ranking-bar" style={{ width: `${j.porcentaje}%` }} />
+                </div>
+                <span className="ranking-pct">{j.porcentaje}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex-between" style={{ marginBottom: '16px' }}>
         <h3 className="section-title">Convocatorias</h3>
         {esEntrenador && (

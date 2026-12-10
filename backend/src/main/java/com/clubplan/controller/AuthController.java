@@ -136,6 +136,16 @@ public class AuthController {
         equipos.addAll(equipoRepository.findByEntrenadorId(usuario.getId()));
         equipos.addAll(equipoRepository.findByJugadorId(usuario.getId()));
 
+        List<Map<String, Object>> badges = new java.util.ArrayList<>();
+        if (confirmados >= 1) badges.add(Map.of("id", "primera", "nombre", "Primera vez", "emoji", "🎯", "desc", "Confirmaste tu primera convocatoria"));
+        if (confirmados >= 10) badges.add(Map.of("id", "veterano", "nombre", "Veterano", "emoji", "👑", "desc", "10+ asistencias confirmadas"));
+        if (confirmados >= 25) badges.add(Map.of("id", "leyenda", "nombre", "Leyenda", "emoji", "🏆", "desc", "25+ asistencias confirmadas"));
+        if (racha >= 3) badges.add(Map.of("id", "racha3", "nombre", "En racha", "emoji", "🔥", "desc", "3 confirmaciones seguidas"));
+        if (racha >= 5) badges.add(Map.of("id", "racha5", "nombre", "Imparable", "emoji", "💥", "desc", "5 confirmaciones seguidas"));
+        if (racha >= 10) badges.add(Map.of("id", "racha10", "nombre", "Intratable", "emoji", "⚡", "desc", "10 confirmaciones seguidas"));
+        if (total >= 3 && porcentaje == 100) badges.add(Map.of("id", "perfecto", "nombre", "Perfecto", "emoji", "⭐", "desc", "100% de asistencia"));
+        if (total >= 5 && porcentaje >= 80) badges.add(Map.of("id", "comprometido", "nombre", "Comprometido", "emoji", "💪", "desc", "80%+ de asistencia"));
+
         Map<String, Object> data = new HashMap<>();
         data.put("total", total);
         data.put("confirmados", confirmados);
@@ -144,6 +154,7 @@ public class AuthController {
         data.put("porcentaje", porcentaje);
         data.put("racha", racha);
         data.put("equipos", equipos.size());
+        data.put("badges", badges);
         return ResponseEntity.ok(data);
     }
 }
