@@ -500,17 +500,15 @@ input, textarea, select { caret-color: var(--primary); }
 
 .floating-ball {
   position: absolute;
-  opacity: 0.15;
   animation: ballFloat linear infinite;
-  filter: blur(0.5px);
 }
 
 @keyframes ballFloat {
   0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; }
-  10% { opacity: 0.18; }
-  50% { transform: translateY(-30vh) rotate(180deg) scale(1.1); opacity: 0.12; }
-  90% { opacity: 0.18; }
-  100% { transform: translateY(-60vh) rotate(360deg) scale(1); opacity: 0; }
+  10% { opacity: 0.4; }
+  50% { transform: translateY(-35vh) rotate(180deg) scale(1.15); opacity: 0.3; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(-70vh) rotate(360deg) scale(1); opacity: 0; }
 }
 
 .auth-container {

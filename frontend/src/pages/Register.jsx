@@ -5,13 +5,13 @@ import { register, setToken, setUser } from '../api'
 const SPORTS = ['⚽', '🏀', '🏐', '🎾', '🏈', '⚾', '🏓', '🏸', '🥅', '🏆']
 
 function FloatingBalls() {
-  const balls = Array.from({ length: 14 }, (_, i) => {
+  const balls = Array.from({ length: 18 }, (_, i) => {
     const emoji = SPORTS[i % SPORTS.length]
-    const size = 20 + Math.random() * 28
+    const size = 32 + Math.random() * 40
     const left = Math.random() * 100
     const top = Math.random() * 100
     const delay = Math.random() * 8
-    const duration = 12 + Math.random() * 10
+    const duration = 14 + Math.random() * 12
     return (
       <span
         key={i}
