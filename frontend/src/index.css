@@ -1219,6 +1219,107 @@ input, textarea, select { caret-color: var(--primary); }
   margin-bottom: 16px;
 }
 
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.stats-section {
+  background: var(--fondo-elevado);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-lg, 16px);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.stats-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--texto);
+  margin-bottom: 20px;
+}
+
+.stats-main {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.stats-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.stats-chart-label {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.circular-progress {
+  filter: drop-shadow(0 2px 8px rgba(26, 171, 155, 0.2));
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  flex: 1;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  background: var(--fondo);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--radio, 12px);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.stat-icon {
+  font-size: 1.3rem;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--texto);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 600px) {
+  .stats-main {
+    flex-direction: column;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+}
+
 .hint {
   color: var(--texto-suave);
   font-weight: 400;
@@ -2360,6 +2461,20 @@ input, textarea, select { caret-color: var(--primary); }
 [data-theme="dark"] .input-disabled {
   background: rgba(255,255,255,0.02);
   color: var(--texto-suave);
+}
+
+[data-theme="dark"] .stats-section {
+  background: var(--fondo-elevado);
+  border-color: var(--borde);
+}
+
+[data-theme="dark"] .stat-card {
+  background: rgba(255,255,255,0.04);
+  border-color: var(--borde);
+}
+
+[data-theme="dark"] .stat-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 [data-theme="dark"] .chat-bubble-other {

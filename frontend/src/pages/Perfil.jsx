@@ -1,6 +1,45 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getPerfil, editarPerfil, getUser, setUser, avatarColor } from '../api'
+import { getPerfil, editarPerfil, getUser, setUser, avatarColor, getPerfilStats } from '../api'
+
+function CircularProgress({ value, size = 120, stroke = 10, color = 'var(--primary)' }) {
+  const radius = (size - stroke) / 2
+  const circumference = 2 * Math.PI * radius
+  const [offset, setOffset] = useState(circumference)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setOffset(circumference - (value / 100) * circumference)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [value, circumference])
+
+  return (
+    <svg width={size} height={size} className="circular-progress">
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none"
+        stroke="var(--borde)" strokeWidth={stroke} opacity="0.3" />
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none"
+        stroke={color} strokeWidth={stroke} strokeLinecap="round"
+        strokeDasharray={circumference} strokeDashoffset={offset}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1)' }} />
+      <text x="50%" y="50%" textAnchor="middle" dy="0.35em"
+        fill="var(--texto)" fontSize={size * 0.28} fontWeight="800">
+        {value}%
+      </text>
+    </svg>
+  )
+}
+
+function StatCard({ icon, label, value, delay = 0 }) {
+  return (
+    <div className="stat-card fade-in-up" style={{ animationDelay: `${delay}ms` }}>
+      <span className="stat-icon">{icon}</span>
+      <span className="stat-value">{value}</span>
+      <span className="stat-label">{label}</span>
+    </div>
+  )
+}
 
 function Perfil() {
   const navigate = useNavigate()
@@ -13,13 +52,15 @@ function Perfil() {
   const [mensaje, setMensaje] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [cargando, setCargando] = useState(true)
+  const [stats, setStats] = useState(null)
 
   useEffect(() => {
-    getPerfil().then(data => {
-      setNombre(data.nombre)
-      setEmail(data.email)
-      setRol(data.rol)
-      setFoto(data.foto || null)
+    Promise.all([getPerfil(), getPerfilStats()]).then(([perfil, statsData]) => {
+      setNombre(perfil.nombre)
+      setEmail(perfil.email)
+      setRol(perfil.rol)
+      setFoto(perfil.foto || null)
+      setStats(statsData)
       setCargando(false)
     })
   }, [])
@@ -67,7 +108,7 @@ function Perfil() {
         </div>
       )}
 
-      {!cargando && <div className="hero-banner hero-banner-center">
+      {!cargando && <div className="hero-banner hero-banner-center fade-in-up">
         <div className="perfil-avatar-wrap">
           {foto ? (
             <img src={foto} alt="Foto" className="perfil-avatar-img" />
@@ -88,7 +129,28 @@ function Perfil() {
         </span>
       </div>}
 
-      {!cargando && <div className="card">
+      {!cargando && stats && (
+        <div className="stats-section fade-in-up" style={{ animationDelay: '100ms' }}>
+          <h3 className="stats-title">Estadísticas</h3>
+          <div className="stats-main">
+            <div className="stats-chart">
+              <CircularProgress value={stats.porcentaje} size={140} stroke={12}
+                color="var(--accent, #1AAB9B)" />
+              <p className="stats-chart-label">Asistencia</p>
+            </div>
+            <div className="stats-grid">
+              <StatCard icon="✅" label="Confirmadas" value={stats.confirmados} delay={200} />
+              <StatCard icon="❌" label="Rechazadas" value={stats.rechazados} delay={300} />
+              <StatCard icon="⏳" label="Pendientes" value={stats.pendientes} delay={400} />
+              <StatCard icon="🔥" label="Racha" value={stats.racha} delay={500} />
+              <StatCard icon="👥" label="Equipos" value={stats.equipos} delay={600} />
+              <StatCard icon="📋" label="Total" value={stats.total} delay={700} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!cargando && <div className="card fade-in-up" style={{ animationDelay: '300ms' }}>
         {mensaje && <p className="perfil-mensaje">{mensaje}</p>}
         <form onSubmit={handleGuardar}>
           <div className="form-group">

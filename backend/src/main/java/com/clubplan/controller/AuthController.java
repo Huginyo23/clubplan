@@ -8,7 +8,13 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import com.clubplan.entity.Asistencia;
+import com.clubplan.entity.Equipo;
+import com.clubplan.repository.AsistenciaRepository;
+import com.clubplan.repository.EquipoRepository;
+
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -18,13 +24,19 @@ public class AuthController {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AsistenciaRepository asistenciaRepository;
+    private final EquipoRepository equipoRepository;
 
     public AuthController(UsuarioRepository usuarioRepository,
                           PasswordEncoder passwordEncoder,
-                          JwtService jwtService) {
+                          JwtService jwtService,
+                          AsistenciaRepository asistenciaRepository,
+                          EquipoRepository equipoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.asistenciaRepository = asistenciaRepository;
+        this.equipoRepository = equipoRepository;
     }
 
     @PostMapping("/register")
@@ -98,5 +110,40 @@ public class AuthController {
         usuarioData.put("rol", usuario.getRol());
         usuarioData.put("foto", usuario.getFoto());
         return ResponseEntity.ok(Map.of("mensaje", "Perfil actualizado", "usuario", usuarioData));
+    }
+
+    @GetMapping("/perfil/stats")
+    public ResponseEntity<?> perfilStats(@AuthenticationPrincipal Usuario usuario) {
+        List<Asistencia> todas = asistenciaRepository.findByUsuarioId(usuario.getId());
+        long total = todas.size();
+        long confirmados = todas.stream().filter(a -> a.getEstado() == Asistencia.Estado.CONFIRMADO).count();
+        long rechazados = todas.stream().filter(a -> a.getEstado() == Asistencia.Estado.RECHAZADO).count();
+        long pendientes = todas.stream().filter(a -> a.getEstado() == Asistencia.Estado.PENDIENTE).count();
+
+        int porcentaje = total > 0 ? (int) Math.round(confirmados * 100.0 / total) : 0;
+
+        int racha = 0;
+        List<Asistencia> ordenadas = todas.stream()
+                .filter(a -> a.getFechaRespuesta() != null)
+                .sorted((a, b) -> b.getFechaRespuesta().compareTo(a.getFechaRespuesta()))
+                .toList();
+        for (Asistencia a : ordenadas) {
+            if (a.getEstado() == Asistencia.Estado.CONFIRMADO) racha++;
+            else break;
+        }
+
+        List<Equipo> equipos = new java.util.ArrayList<>();
+        equipos.addAll(equipoRepository.findByEntrenadorId(usuario.getId()));
+        equipos.addAll(equipoRepository.findByJugadorId(usuario.getId()));
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("total", total);
+        data.put("confirmados", confirmados);
+        data.put("rechazados", rechazados);
+        data.put("pendientes", pendientes);
+        data.put("porcentaje", porcentaje);
+        data.put("racha", racha);
+        data.put("equipos", equipos.size());
+        return ResponseEntity.ok(data);
     }
 }

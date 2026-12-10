@@ -154,6 +154,10 @@ export function editarPerfil(nombre, password, foto) {
   return request('/auth/perfil', { method: 'PUT', body: JSON.stringify(body) })
 }
 
+export function getPerfilStats() {
+  return request('/auth/perfil/stats')
+}
+
 export function getLigas(equipoId) {
   return request('/ligas/equipo/' + equipoId)
 }
