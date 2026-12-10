@@ -548,27 +548,17 @@ input, textarea, select { caret-color: var(--primary); }
   margin-bottom: 32px;
 }
 
-.auth-logo-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 20px;
+.auth-shield {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+  display: block;
+  filter: drop-shadow(0 4px 20px rgba(91,79,199,0.4));
+  transition: transform 500ms var(--ease-spring);
 }
 
-.auth-logo-icon {
-  font-size: 2rem;
-  line-height: 1;
-  filter: drop-shadow(0 2px 8px rgba(91,79,199,0.4));
-}
-
-.auth-logo-text {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 400;
-  color: white;
-  letter-spacing: 0.01em;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.25);
+.auth-shield:hover {
+  transform: scale(1.1) rotate(-5deg);
 }
 
 .auth-title {
