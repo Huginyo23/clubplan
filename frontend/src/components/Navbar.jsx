@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { getUser, removeToken, getPendientes, avatarColor } from '../api'
 
@@ -8,8 +8,11 @@ function Navbar() {
   const user = getUser()
   const [dark, setDark] = useState(localStorage.getItem('tema') === 'dark')
   const [pendientes, setPendientes] = useState(0)
+  const [listaPendientes, setListaPendientes] = useState([])
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [notifAbierto, setNotifAbierto] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const notifRef = useRef(null)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
@@ -19,13 +22,22 @@ function Navbar() {
   useEffect(() => {
     getPendientes().then(data => {
       if (data?.pendientes) setPendientes(data.pendientes)
+      if (data?.lista) setListaPendientes(data.lista)
     })
-  }, [])
+  }, [location.pathname])
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (notifRef.current && !notifRef.current.contains(e.target)) setNotifAbierto(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
   function logout() {
@@ -37,6 +49,19 @@ function Navbar() {
   function navegar(ruta) {
     navigate(ruta)
     setMenuAbierto(false)
+    setNotifAbierto(false)
+  }
+
+  function formatearFecha(fechaStr) {
+    const fecha = new Date(fechaStr)
+    const hoy = new Date()
+    const manana = new Date(hoy)
+    manana.setDate(manana.getDate() + 1)
+    const dia = fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+    const hora = fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+    if (fecha.toDateString() === hoy.toDateString()) return 'Hoy ' + hora
+    if (fecha.toDateString() === manana.toDateString()) return 'Mañana ' + hora
+    return dia + ' ' + hora
   }
 
   const isActive = (path) => location.pathname === path
@@ -49,12 +74,31 @@ function Navbar() {
           {menuAbierto ? '✕' : '☰'}
         </button>
         <div className={'navbar-right' + (menuAbierto ? ' open' : '')}>
-          {pendientes > 0 && (
-            <span className="notif-badge navbar-notif" onClick={() => navegar('/')}>
+          <div className="notif-wrapper" ref={notifRef}>
+            <span className="notif-badge navbar-notif" onClick={() => setNotifAbierto(!notifAbierto)}>
               &#128276;
-              <span className="badge-count">{pendientes}</span>
+              {pendientes > 0 && <span className="badge-count">{pendientes}</span>}
             </span>
-          )}
+            {notifAbierto && (
+              <div className="notif-dropdown">
+                <div className="notif-dropdown-header">Notificaciones</div>
+                {listaPendientes.length === 0 ? (
+                  <div className="notif-dropdown-empty">Sin convocatorias pendientes</div>
+                ) : (
+                  listaPendientes.map(c => (
+                    <div key={c.id} className="notif-dropdown-item" onClick={() => navegar('/convocatoria/' + c.id)}>
+                      <div className="notif-dropdown-titulo">{c.titulo}</div>
+                      <div className="notif-dropdown-meta">
+                        <span>{c.equipoNombre}</span>
+                        <span>{formatearFecha(c.fecha)}</span>
+                      </div>
+                      {c.lugar && <div className="notif-dropdown-lugar">📍 {c.lugar}</div>}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
           <button className="theme-toggle" onClick={() => setDark(!dark)}>
             {dark ? '☀️' : '🌙'}
           </button>

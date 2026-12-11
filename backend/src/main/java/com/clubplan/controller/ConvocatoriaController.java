@@ -119,10 +119,24 @@ public class ConvocatoriaController {
 
     @GetMapping("/convocatorias/pendientes")
     public ResponseEntity<?> pendientes(@AuthenticationPrincipal Usuario usuario) {
-        long count = asistenciaRepository.findByUsuarioId(usuario.getId()).stream()
+        var asistenciasPendientes = asistenciaRepository.findByUsuarioId(usuario.getId()).stream()
                 .filter(a -> a.getEstado() == Asistencia.Estado.PENDIENTE)
-                .count();
-        return ResponseEntity.ok(Map.of("pendientes", count));
+                .toList();
+        var lista = asistenciasPendientes.stream().map(a -> {
+            var c = a.getConvocatoria();
+            var data = new java.util.HashMap<String, Object>();
+            data.put("id", c.getId());
+            data.put("titulo", c.getTitulo());
+            data.put("fecha", c.getFecha().toString());
+            data.put("lugar", c.getLugar());
+            data.put("equipoNombre", c.getEquipo().getNombre());
+            data.put("equipoId", c.getEquipo().getId());
+            return (Map<String, Object>) data;
+        }).toList();
+        var result = new java.util.HashMap<String, Object>();
+        result.put("pendientes", asistenciasPendientes.size());
+        result.put("lista", lista);
+        return ResponseEntity.ok(result);
     }
 
     @PutMapping("/convocatorias/{id}/resultado")
