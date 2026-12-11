@@ -9,6 +9,7 @@ import Equipo from './pages/Equipo'
 import ConvocatoriaDetalle from './pages/ConvocatoriaDetalle'
 import Perfil from './pages/Perfil'
 import Calendario from './pages/Calendario'
+import Admin from './pages/Admin'
 
 function PrivateRoute({ children }) {
   return getUser() ? children : <Navigate to="/login" />
@@ -110,6 +111,7 @@ function App() {
           <Route path="/convocatoria/:id" element={<PrivateRoute><ConvocatoriaDetalle /></PrivateRoute>} />
           <Route path="/perfil" element={<PrivateRoute><Perfil /></PrivateRoute>} />
           <Route path="/calendario" element={<PrivateRoute><Calendario /></PrivateRoute>} />
+          <Route path="/admin" element={<PrivateRoute><Admin /></PrivateRoute>} />
         </Routes>
       </PageTransition>
     </>

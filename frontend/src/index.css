@@ -3743,3 +3743,139 @@ input, textarea, select { caret-color: var(--primary); }
   color: var(--texto-suave);
   white-space: nowrap;
 }
+
+.navbar-admin-link {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  transition: all 0.2s;
+}
+.navbar-admin-link:hover { background: var(--primary); color: white; }
+
+.admin-page { max-width: 1100px; margin: 0 auto; padding-bottom: 100px; }
+.admin-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.admin-header h2 { font-size: 1.5rem; color: var(--texto); }
+.admin-badge { background: var(--primary); color: white; font-size: 0.65rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; }
+
+.admin-tabs {
+  display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto;
+  padding-bottom: 4px; -webkit-overflow-scrolling: touch;
+}
+.admin-tab {
+  padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer;
+  font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+  background: var(--fondo-elevado); color: var(--texto-suave);
+  border: 1px solid var(--borde); transition: all 0.2s;
+}
+.admin-tab:hover { color: var(--primary); border-color: var(--primary-light); }
+.admin-tab-active { background: var(--primary); color: white; border-color: var(--primary); }
+.admin-tab-active:hover { color: white; }
+
+.admin-search {
+  position: relative; margin-bottom: 16px;
+}
+.admin-search-input {
+  width: 100%; padding: 10px 40px 10px 14px; border-radius: 10px;
+  border: 1px solid var(--borde); font-size: 0.9rem; background: var(--fondo-elevado);
+  color: var(--texto); transition: border 0.2s;
+}
+.admin-search-input:focus { outline: none; border-color: var(--primary); }
+.admin-search-clear {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; font-size: 1rem; color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.admin-section { animation: fadeDown 0.3s; }
+.admin-count { font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 12px; font-weight: 500; }
+.admin-subtitle { font-size: 1rem; color: var(--texto); margin: 24px 0 12px; }
+
+.admin-stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px;
+}
+.admin-stat-card {
+  background: var(--fondo-elevado); border-radius: 14px; padding: 20px;
+  border: 1px solid var(--borde); text-align: center; transition: transform 0.2s;
+}
+.admin-stat-card:hover { transform: translateY(-2px); }
+.admin-stat-numero { font-size: 2rem; font-weight: 700; color: var(--primary); }
+.admin-stat-label { font-size: 0.85rem; color: var(--texto-suave); font-weight: 600; margin-top: 2px; }
+.admin-stat-detalle { font-size: 0.75rem; color: var(--texto-muted); margin-top: 4px; }
+.admin-stat-usuarios .admin-stat-numero { color: var(--primary); }
+.admin-stat-equipos .admin-stat-numero { color: var(--accent); }
+.admin-stat-convocatorias .admin-stat-numero { color: var(--amarillo); }
+.admin-stat-ligas .admin-stat-numero { color: #E67E22; }
+.admin-stat-encuestas .admin-stat-numero { color: #9B59B6; }
+.admin-stat-multas .admin-stat-numero { color: var(--rojo); }
+
+.admin-table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid var(--borde); background: var(--fondo-elevado); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.admin-table th {
+  text-align: left; padding: 12px 14px; font-weight: 600; color: var(--texto-suave);
+  background: var(--fondo); border-bottom: 1px solid var(--borde); font-size: 0.8rem;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.admin-table td { padding: 10px 14px; border-bottom: 1px solid var(--borde-sutil); color: var(--texto); }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table-row-clickable { cursor: pointer; transition: background 0.15s; }
+.admin-table-row-clickable:hover { background: var(--primary-subtle); }
+
+.admin-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.admin-avatar-placeholder {
+  width: 32px; height: 32px; border-radius: 50%; display: inline-flex;
+  align-items: center; justify-content: center; color: white; font-weight: 700;
+  font-size: 0.8rem;
+}
+.admin-email { color: var(--texto-suave); font-size: 0.8rem; }
+.admin-rol {
+  font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.admin-rol-entrenador { background: var(--primary-subtle); color: var(--primary); }
+.admin-rol-jugador { background: var(--accent-subtle); color: var(--accent); }
+
+.admin-asist {
+  display: inline-block; padding: 2px 7px; border-radius: 6px;
+  font-size: 0.75rem; font-weight: 700; margin-right: 4px;
+}
+.admin-asist-si { background: var(--verde-bg); color: var(--verde); }
+.admin-asist-no { background: var(--rojo-bg); color: var(--rojo); }
+.admin-asist-pend { background: var(--amarillo-bg); color: var(--amarillo); }
+
+.admin-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.admin-equipo-card {
+  background: var(--fondo-elevado); border-radius: 14px; padding: 16px;
+  border: 1px solid var(--borde); cursor: pointer; transition: all 0.2s;
+}
+.admin-equipo-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.admin-equipo-header {
+  display: flex; align-items: center; gap: 10px;
+  border-left: 4px solid var(--primary); padding-left: 10px; margin-bottom: 10px;
+}
+.admin-equipo-emoji { font-size: 1.5rem; }
+.admin-equipo-nombre { font-weight: 700; font-size: 1rem; color: var(--texto); }
+.admin-equipo-deporte { font-size: 0.8rem; color: var(--texto-suave); text-transform: capitalize; }
+.admin-equipo-info { font-size: 0.82rem; color: var(--texto-suave); display: flex; flex-direction: column; gap: 2px; }
+.admin-equipo-codigo { font-family: monospace; font-size: 0.75rem; color: var(--primary); margin-top: 4px; }
+
+.admin-multa-cantidad { font-weight: 700; color: var(--texto); }
+.admin-multa-estado {
+  font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+}
+.admin-multa-pagada { background: var(--verde-bg); color: var(--verde); }
+.admin-multa-pendiente { background: var(--rojo-bg); color: var(--rojo); }
+
+.btn-sm { font-size: 0.75rem; padding: 5px 10px; }
+.btn-danger { background: var(--rojo); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.btn-danger:hover { background: #c0392b; }
+
+@media (max-width: 600px) {
+  .admin-stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-table { font-size: 0.78rem; }
+  .admin-table th, .admin-table td { padding: 8px 10px; }
+  .admin-cards-grid { grid-template-columns: 1fr; }
+}

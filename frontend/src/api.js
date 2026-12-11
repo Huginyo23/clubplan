@@ -278,3 +278,27 @@ export function pagarMulta(id) {
 export function eliminarMulta(id) {
   return request('/multas/' + id, { method: 'DELETE' })
 }
+
+export function adminStats() {
+  return request('/admin/stats')
+}
+
+export function adminUsuarios() {
+  return request('/admin/usuarios')
+}
+
+export function adminEquipos() {
+  return request('/admin/equipos')
+}
+
+export function adminConvocatorias() {
+  return request('/admin/convocatorias')
+}
+
+export function adminMultas() {
+  return request('/admin/multas')
+}
+
+export function adminEliminarUsuario(id) {
+  return request('/admin/usuarios/' + id, { method: 'DELETE' })
+}

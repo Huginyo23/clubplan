@@ -99,6 +99,9 @@ function Navbar() {
               </div>
             )}
           </div>
+          {user?.email === 'admin@clubplan.com' && (
+            <span className="navbar-admin-link" onClick={() => navegar('/admin')}>⚙️ Admin</span>
+          )}
           <button className="theme-toggle" onClick={() => setDark(!dark)}>
             {dark ? '☀️' : '🌙'}
           </button>

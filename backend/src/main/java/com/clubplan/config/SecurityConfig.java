@@ -37,7 +37,7 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/", "/login", "/register", "/equipo/**", "/convocatoria/**", "/perfil", "/calendario").permitAll()
+                .requestMatchers("/", "/login", "/register", "/equipo/**", "/convocatoria/**", "/perfil", "/calendario", "/admin").permitAll()
                 .requestMatchers("/index.html", "/assets/**", "/balls/**", "/*.js", "/*.css", "/*.ico", "/*.svg", "/*.webp").permitAll()
                 .anyRequest().authenticated()
             )
