@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias, getPendientes, avatarColor } from '../api'
+import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias, getPendientes, avatarColor, getRankingEquipos } from '../api'
 import DEPORTES from '../deportes'
 import Modal from '../components/Modal'
+import Onboarding from '../components/Onboarding'
 
 function AnimatedNumber({ value, duration = 800 }) {
   const [display, setDisplay] = useState(0)
@@ -54,6 +55,8 @@ function Dashboard() {
   const [proximas, setProximas] = useState([])
   const [pendientes, setPendientes] = useState([])
   const [convsPorEquipo, setConvsPorEquipo] = useState({})
+  const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('onboarding_done'))
+  const [rankingEquipos, setRankingEquipos] = useState([])
   const navigate = useNavigate()
   const user = getUser()
   const countdown = useCountdown(proximas[0]?.fecha)
@@ -67,8 +70,9 @@ function Dashboard() {
     Promise.all([
       getEquipos(),
       getTodasConvocatorias(),
-      getPendientes()
-    ]).then(([eqs, convs, pends]) => {
+      getPendientes(),
+      getRankingEquipos()
+    ]).then(([eqs, convs, pends, ranking]) => {
       if (Array.isArray(eqs)) setEquipos(eqs)
       if (Array.isArray(convs)) {
         const ahora = new Date()
@@ -85,9 +89,20 @@ function Dashboard() {
         })
         setConvsPorEquipo(porEquipo)
       }
-      if (Array.isArray(pends)) setPendientes(pends.slice(0, 5))
+      if (Array.isArray(pends)) {
+        setPendientes(pends.slice(0, 5))
+        const lastCount = parseInt(localStorage.getItem('last_pendientes_count') || '0')
+        if (pends.length > lastCount && 'Notification' in window && Notification.permission === 'granted') {
+          new Notification('ClubPlan', { body: `Tienes ${pends.length} convocatorias pendientes`, icon: '/logo.webp' })
+        }
+        localStorage.setItem('last_pendientes_count', String(pends.length))
+      }
+      if (Array.isArray(ranking)) setRankingEquipos(ranking)
       setCargando(false)
     })
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission()
+    }
   }, [])
 
   async function handleCrear(e) {
@@ -332,6 +347,34 @@ function Dashboard() {
             </button>
           )}
         </div>
+      )}
+
+      {rankingEquipos.length > 1 && (
+        <div className="dashboard-section reveal-on-scroll">
+          <h3 className="section-title">Ranking de equipos</h3>
+          <div className="ranking-global-list">
+            {rankingEquipos.map((eq, i) => {
+              const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : null
+              return (
+                <div key={eq.id} className={'card card-clickable ranking-global-item stagger-item' + (i === 0 ? ' ranking-global-top' : '')} onClick={() => navigate('/equipo/' + eq.id)} style={{ animationDelay: `${i * 60}ms` }}>
+                  <div className="ranking-global-pos">{medal || (i + 1)}</div>
+                  <div className="ranking-global-info">
+                    <div className="ranking-global-name">{eq.nombre}</div>
+                    <div className="ranking-global-meta">{eq.jugadores} jugadores · {eq.convocatorias} convocatorias</div>
+                  </div>
+                  <div className="ranking-global-bar-wrap">
+                    <div className="ranking-global-bar" style={{ width: eq.porcentaje + '%', background: eq.color || 'var(--primary)' }} />
+                  </div>
+                  <div className="ranking-global-pct"><AnimatedNumber value={eq.porcentaje} />%</div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {showOnboarding && (
+        <Onboarding onFinish={() => { localStorage.setItem('onboarding_done', '1'); setShowOnboarding(false) }} />
       )}
 
       <Modal

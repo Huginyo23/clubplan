@@ -75,6 +75,10 @@ export function eliminarEquipo(id) {
   return request('/equipos/' + id, { method: 'DELETE' })
 }
 
+export function getRankingEquipos() {
+  return request('/equipos/ranking')
+}
+
 export function getEquipo(id) {
   return request('/equipos/' + id)
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getMensajes, enviarMensaje, setCapitan, setResultado, getUser, avatarColor } from '../api'
 import LigaSection from '../components/LigaSection'
@@ -27,11 +27,30 @@ function Equipo() {
   const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', tipo: 'danger', onConfirm: null, inputPlaceholder: '' })
   const [cargando, setCargando] = useState(true)
   const [aviso, setAviso] = useState('')
+  const chatRef = useRef(null)
+  const chatPollRef = useRef(null)
 
   function mostrarAviso(texto) {
     setAviso(texto)
     setTimeout(() => setAviso(''), 3000)
   }
+
+  useEffect(() => {
+    if (verChat) {
+      chatPollRef.current = setInterval(() => {
+        getMensajes(id).then(data => {
+          if (Array.isArray(data)) setMensajes(data)
+        })
+      }, 5000)
+    }
+    return () => clearInterval(chatPollRef.current)
+  }, [verChat, id])
+
+  useEffect(() => {
+    if (chatRef.current) {
+      chatRef.current.scrollTop = chatRef.current.scrollHeight
+    }
+  }, [mensajes])
 
   useEffect(() => {
     Promise.all([
@@ -146,6 +165,59 @@ function Equipo() {
     return { dia, hora }
   }
 
+  async function exportarPDF() {
+    const { jsPDF } = await import('jspdf')
+    const doc = new jsPDF()
+    const w = doc.internal.pageSize.getWidth()
+    let y = 20
+    doc.setFontSize(20)
+    doc.setFont('helvetica', 'bold')
+    doc.text(equipo.nombre, w / 2, y, { align: 'center' })
+    y += 10
+    doc.setFontSize(11)
+    doc.setFont('helvetica', 'normal')
+    doc.text(`${dep.nombre} · Entrenador: ${equipo.entrenador.nombre} · ${equipo.jugadores?.length || 0} jugadores`, w / 2, y, { align: 'center' })
+    y += 14
+    doc.setFontSize(14)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Jugadores', 14, y)
+    y += 8
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    if (estadisticas) {
+      const sorted = [...estadisticas.jugadores].sort((a, b) => b.porcentaje - a.porcentaje)
+      sorted.forEach((j, i) => {
+        doc.text(`${i + 1}. ${j.nombre} — ${j.confirmados}/${estadisticas.totalConvocatorias} (${j.porcentaje}%)`, 14, y)
+        y += 6
+        if (y > 270) { doc.addPage(); y = 20 }
+      })
+    } else {
+      (equipo.jugadores || []).forEach((j, i) => {
+        doc.text(`${i + 1}. ${j.nombre}`, 14, y)
+        y += 6
+        if (y > 270) { doc.addPage(); y = 20 }
+      })
+    }
+    y += 8
+    doc.setFontSize(14)
+    doc.setFont('helvetica', 'bold')
+    doc.text('Convocatorias', 14, y)
+    y += 8
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    convocatorias.forEach(c => {
+      const f = formatFecha(c.fecha)
+      doc.text(`${f.dia} ${f.hora} — ${c.titulo}${c.resultado ? ' (' + c.resultado + ')' : ''}`, 14, y)
+      y += 6
+      if (y > 270) { doc.addPage(); y = 20 }
+    })
+    y += 6
+    doc.setFontSize(8)
+    doc.setTextColor(150)
+    doc.text(`Generado por ClubPlan — ${new Date().toLocaleDateString('es-ES')}`, w / 2, 285, { align: 'center' })
+    doc.save(`${equipo.nombre.replace(/\s+/g, '_')}_informe.pdf`)
+  }
+
   if (cargando) return (
     <div className="container">
       <div className="skeleton" style={{ height: '140px', borderRadius: 'var(--radio-lg)', marginBottom: '24px' }} />
@@ -177,9 +249,12 @@ function Equipo() {
               {dep.nombre} &middot; Entrenador: {equipo.entrenador.nombre} &middot; {equipo.jugadores?.length || 0} jugadores
             </p>
           </div>
-          {esEntrenador && (
-            <button onClick={abrirEditar} className="equipo-hero-edit-btn">Editar</button>
-          )}
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {esEntrenador && (
+              <button onClick={abrirEditar} className="equipo-hero-edit-btn">Editar</button>
+            )}
+            <button onClick={exportarPDF} className="equipo-hero-edit-btn">Exportar PDF</button>
+          </div>
         </div>
 
         {editando && (
@@ -449,7 +524,7 @@ function Equipo() {
         </div>
         {verChat && (
           <div style={{ marginTop: '16px' }}>
-            <div className="chat-container">
+            <div className="chat-container" ref={chatRef}>
               {mensajes.length === 0 && (
                 <p className="chat-empty">No hay mensajes todavía</p>
               )}

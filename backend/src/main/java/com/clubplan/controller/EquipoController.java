@@ -135,6 +135,39 @@ public class EquipoController {
                 .orElse(ResponseEntity.status(403).body(Map.of("error", "No tienes permiso")));
     }
 
+    @GetMapping("/ranking")
+    public List<Map<String, Object>> ranking(@AuthenticationPrincipal Usuario usuario) {
+        List<Equipo> equipos = new ArrayList<>();
+        equipos.addAll(equipoRepository.findByEntrenadorId(usuario.getId()));
+        equipos.addAll(equipoRepository.findByJugadorId(usuario.getId()));
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (var equipo : equipos.stream().distinct().toList()) {
+            var convocatorias = convocatoriaRepository.findByEquipoIdOrderByFechaDesc(equipo.getId());
+            int totalConv = convocatorias.size();
+            long totalConfirmados = 0;
+            long totalAsistencias = 0;
+            for (var conv : convocatorias) {
+                var asistencias = asistenciaRepository.findByConvocatoriaId(conv.getId());
+                for (var a : asistencias) {
+                    totalAsistencias++;
+                    if (a.getEstado() == com.clubplan.entity.Asistencia.Estado.CONFIRMADO) totalConfirmados++;
+                }
+            }
+            Map<String, Object> data = new HashMap<>();
+            data.put("id", equipo.getId());
+            data.put("nombre", equipo.getNombre());
+            data.put("deporte", equipo.getDeporte());
+            data.put("escudo", equipo.getEscudo());
+            data.put("color", equipo.getColor());
+            data.put("jugadores", equipo.getJugadores().size());
+            data.put("convocatorias", totalConv);
+            data.put("porcentaje", totalAsistencias > 0 ? Math.round(totalConfirmados * 100.0 / totalAsistencias) : 0);
+            result.add(data);
+        }
+        result.sort((a, b) -> Long.compare((long) b.get("porcentaje"), (long) a.get("porcentaje")));
+        return result;
+    }
+
     @GetMapping("/{id}/estadisticas")
     public ResponseEntity<?> estadisticas(@PathVariable Long id) {
         return equipoRepository.findById(id)
