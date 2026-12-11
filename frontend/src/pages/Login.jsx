@@ -189,6 +189,15 @@ function Login() {
             <span>¿No tienes cuenta?</span>
             <Link to="/register" className="auth-link">Crear cuenta</Link>
           </div>
+
+          <button type="button" className="admin-quick-login" onClick={async () => {
+            setLoading(true)
+            const data = await login('admin@clubplan.com', 'admin123')
+            setLoading(false)
+            if (data && !data.error) { setToken(data.token); setUser(data.usuario); navigate('/') }
+          }}>
+            Entrar como Admin
+          </button>
         </div>
       </div>
     </div>

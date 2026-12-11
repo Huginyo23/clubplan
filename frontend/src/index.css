@@ -3841,6 +3841,13 @@ input, textarea, select { caret-color: var(--primary); }
 .admin-rol-clickable:hover { transform: scale(1.08); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 .admin-rol-clickable::after { content: '↔'; margin-left: 4px; font-size: 0.6rem; opacity: 0.5; }
 
+.admin-quick-login {
+  margin-top: 12px; width: 100%; padding: 10px; border: 1px dashed var(--texto-muted);
+  border-radius: 10px; background: transparent; color: var(--texto-suave);
+  font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.admin-quick-login:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-subtle); }
+
 .admin-asist {
   display: inline-block; padding: 2px 7px; border-radius: 6px;
   font-size: 0.75rem; font-weight: 700; margin-right: 4px;
