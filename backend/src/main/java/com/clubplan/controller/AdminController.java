@@ -139,6 +139,22 @@ public class AdminController {
         return ResponseEntity.ok(lista);
     }
 
+    @PutMapping("/usuarios/{id}/rol")
+    public ResponseEntity<?> cambiarRol(@PathVariable Long id,
+                                         @RequestBody Map<String, String> body,
+                                         @AuthenticationPrincipal Usuario usuario) {
+        if (!esAdmin(usuario)) return ResponseEntity.status(403).body(Map.of("error", "No autorizado"));
+        String nuevoRol = body.get("rol");
+        if (nuevoRol == null || (!nuevoRol.equals("ENTRENADOR") && !nuevoRol.equals("JUGADOR"))) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Rol inválido"));
+        }
+        return usuarioRepository.findById(id).map(u -> {
+            u.setRol(Usuario.Rol.valueOf(nuevoRol));
+            usuarioRepository.save(u);
+            return ResponseEntity.ok(Map.of("mensaje", "Rol actualizado", "rol", nuevoRol));
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/usuarios/{id}")
     public ResponseEntity<?> eliminarUsuario(@PathVariable Long id,
                                               @AuthenticationPrincipal Usuario usuario) {

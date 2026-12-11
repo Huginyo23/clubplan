@@ -302,3 +302,7 @@ export function adminMultas() {
 export function adminEliminarUsuario(id) {
   return request('/admin/usuarios/' + id, { method: 'DELETE' })
 }
+
+export function adminCambiarRol(id, rol) {
+  return request('/admin/usuarios/' + id + '/rol', { method: 'PUT', body: JSON.stringify({ rol }) })
+}

@@ -50,7 +50,7 @@ public class AuthController {
         usuario.setNombre(body.get("nombre"));
         usuario.setEmail(email);
         usuario.setPassword(passwordEncoder.encode(body.get("password")));
-        usuario.setRol(Usuario.Rol.valueOf(body.getOrDefault("rol", "JUGADOR")));
+        usuario.setRol(Usuario.Rol.JUGADOR);
 
         usuarioRepository.save(usuario);
         String token = jwtService.generateToken(usuario.getId(), usuario.getEmail());

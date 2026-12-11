@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getUser, adminStats, adminUsuarios, adminEquipos, adminConvocatorias, adminMultas, adminEliminarUsuario, avatarColor } from '../api'
+import { getUser, adminStats, adminUsuarios, adminEquipos, adminConvocatorias, adminMultas, adminEliminarUsuario, adminCambiarRol, avatarColor } from '../api'
 
 const DEPORTES_EMOJI = { futbol: '⚽', baloncesto: '🏀', balonmano: '🤾', voleibol: '🏐', hockey: '🏑', rugby: '🏉', tenis: '🎾', padel: '🏓', natacion: '🏊', atletismo: '🏃', otro: '🏆' }
 
@@ -35,6 +35,14 @@ function Admin() {
     if (c && !c.error) setConvocatorias(c)
     if (m && !m.error) setMultas(m)
     setCargando(false)
+  }
+
+  async function handleCambiarRol(id, rolActual) {
+    const nuevoRol = rolActual === 'ENTRENADOR' ? 'JUGADOR' : 'ENTRENADOR'
+    const res = await adminCambiarRol(id, nuevoRol)
+    if (res && !res.error) {
+      setUsuarios(prev => prev.map(u => u.id === id ? { ...u, rol: nuevoRol } : u))
+    }
   }
 
   async function handleEliminarUsuario(id, nombre) {
@@ -164,7 +172,13 @@ function Admin() {
                     </td>
                     <td><strong>{u.nombre}</strong></td>
                     <td className="admin-email">{u.email}</td>
-                    <td><span className={'admin-rol admin-rol-' + u.rol.toLowerCase()}>{u.rol}</span></td>
+                    <td>
+                      {u.email !== 'admin@clubplan.com' ? (
+                        <span className={'admin-rol admin-rol-' + u.rol.toLowerCase() + ' admin-rol-clickable'} onClick={() => handleCambiarRol(u.id, u.rol)} title="Clic para cambiar rol">{u.rol}</span>
+                      ) : (
+                        <span className={'admin-rol admin-rol-' + u.rol.toLowerCase()}>{u.rol}</span>
+                      )}
+                    </td>
                     <td>
                       {u.email !== 'admin@clubplan.com' && (
                         <button className="btn btn-danger btn-sm" onClick={() => handleEliminarUsuario(u.id, u.nombre)}>Eliminar</button>
