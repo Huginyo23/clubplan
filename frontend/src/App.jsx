@@ -51,6 +51,27 @@ function OfflineIndicator() {
   return <div className="offline-banner">Sin conexión</div>
 }
 
+function useScrollReveal() {
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' })
+
+    function observe() {
+      document.querySelectorAll('.reveal-on-scroll:not(.revealed)').forEach(el => observer.observe(el))
+    }
+    observe()
+    const mo = new MutationObserver(observe)
+    mo.observe(document.body, { childList: true, subtree: true })
+    return () => { observer.disconnect(); mo.disconnect() }
+  }, [])
+}
+
 function useRipple() {
   useEffect(() => {
     function handleClick(e) {
@@ -74,6 +95,7 @@ function useRipple() {
 function App() {
   const location = useLocation()
   useRipple()
+  useScrollReveal()
 
   return (
     <>

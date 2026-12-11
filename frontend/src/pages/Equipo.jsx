@@ -295,7 +295,7 @@ function Equipo() {
       )}
 
       {stats && stats.jugadores?.length > 0 && stats.totalConvocatorias > 0 && (
-        <div className="card section-card ranking-section">
+        <div className="card section-card ranking-section reveal-on-scroll">
           <h3 className="section-title">Ranking de compromiso</h3>
           <div className="ranking-list">
             {[...stats.jugadores].sort((a, b) => b.porcentaje - a.porcentaje || b.confirmados - a.confirmados).map((j, i) => (
@@ -328,7 +328,7 @@ function Equipo() {
         const empates = partidos.filter(p => p.res === 'empate').length
         const derrotas = partidos.filter(p => p.res === 'derrota').length
         return (
-          <div className="card section-card historial-section">
+          <div className="card section-card historial-section reveal-on-scroll">
             <h3 className="section-title">Historial de resultados</h3>
             <div className="historial-resumen">
               <div className="historial-stat historial-victoria">

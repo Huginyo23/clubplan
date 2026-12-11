@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display&display=swap');
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 :root {
   --primary: #5B4FC7;
@@ -78,11 +78,12 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background 400ms ease, color 400ms ease;
 }
 
 ::selection {
-  background: rgba(91,79,199,0.15);
-  color: var(--texto);
+  background: var(--primary);
+  color: white;
 }
 
 h1, h2, h3 {
@@ -96,6 +97,7 @@ input, textarea, select { caret-color: var(--primary); }
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(91,79,199,0.15);
 }
 
 ::-webkit-scrollbar { width: 6px; }
@@ -249,7 +251,7 @@ input, textarea, select { caret-color: var(--primary); }
   padding: 24px;
   margin-bottom: 14px;
   box-shadow: var(--sombra);
-  transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out), border-color 250ms var(--ease-out);
+  transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out), border-color 250ms var(--ease-out), background 400ms ease;
 }
 
 .card-clickable {
@@ -258,14 +260,15 @@ input, textarea, select { caret-color: var(--primary); }
 
 @media (hover: hover) and (pointer: fine) {
   .card-clickable:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--sombra-hover);
+    transform: translateY(-4px) scale(1.005);
+    box-shadow: var(--sombra-hover), 0 0 0 1px rgba(91,79,199,0.08);
     border-color: var(--primary-light);
   }
 }
 
 .card-clickable:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+  transition-duration: 100ms;
 }
 
 .card h3 {
@@ -290,6 +293,15 @@ input, textarea, select { caret-color: var(--primary); }
 .card-icon-purple { background: linear-gradient(135deg, rgba(91,79,199,0.15), rgba(139,127,224,0.1)); }
 .card-icon-teal { background: linear-gradient(135deg, rgba(26,171,155,0.15), rgba(26,171,155,0.05)); }
 .card-icon-orange { background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05)); }
+
+.card-icon-escudo {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.12));
+}
 
 [data-theme="dark"] .card-icon-purple { background: linear-gradient(135deg, rgba(91,79,199,0.25), rgba(91,79,199,0.1)); }
 [data-theme="dark"] .card-icon-teal { background: linear-gradient(135deg, rgba(26,171,155,0.25), rgba(26,171,155,0.1)); }
@@ -2902,6 +2914,19 @@ input, textarea, select { caret-color: var(--primary); }
   .countdown-item { min-width: 50px; padding: 8px 10px; }
   .countdown-num { font-size: 1.2rem; }
   .countdown-titulo { font-size: 1rem; }
+  .badges-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .badge-card { padding: 14px 8px; }
+  .badge-emoji { font-size: 1.5rem; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stats-section { padding: 20px; }
+  .ranking-name { min-width: 70px; font-size: 0.8rem; }
+  .ranking-item { padding: 8px 10px; gap: 8px; }
+  .historial-resumen { gap: 8px; }
+  .historial-stat { padding: 10px 6px; }
+  .historial-stat-num { font-size: 1.3rem; }
+  .equipo-hero-escudo { width: 44px; height: 44px; }
+  .color-picker-wrap { gap: 6px; }
+  .escudo-upload-wrap { flex-wrap: wrap; }
 }
 
 .stagger-item {
@@ -2923,6 +2948,17 @@ input, textarea, select { caret-color: var(--primary); }
 .stagger-item:nth-child(12) { animation-delay: 250ms; }
 
 @keyframes fade { from { opacity: 0; } }
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+}
+
+.reveal-on-scroll.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .container { animation: none; }
