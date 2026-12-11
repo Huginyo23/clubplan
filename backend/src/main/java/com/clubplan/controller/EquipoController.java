@@ -4,12 +4,7 @@ import com.clubplan.entity.Equipo;
 import com.clubplan.entity.Mensaje;
 import com.clubplan.entity.Nota;
 import com.clubplan.entity.Usuario;
-import com.clubplan.repository.AsistenciaRepository;
-import com.clubplan.repository.ConvocatoriaRepository;
-import com.clubplan.repository.EquipoRepository;
-import com.clubplan.repository.MensajeRepository;
-import com.clubplan.repository.NotaRepository;
-import com.clubplan.repository.UsuarioRepository;
+import com.clubplan.repository.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -31,19 +26,37 @@ public class EquipoController {
     private final AsistenciaRepository asistenciaRepository;
     private final MensajeRepository mensajeRepository;
     private final NotaRepository notaRepository;
+    private final LigaRepository ligaRepository;
+    private final PartidoRepository partidoRepository;
+    private final ClasificacionEquipoRepository clasificacionEquipoRepository;
+    private final EncuestaRepository encuestaRepository;
+    private final VotoEncuestaRepository votoEncuestaRepository;
+    private final MultaRepository multaRepository;
 
     public EquipoController(EquipoRepository equipoRepository,
                             UsuarioRepository usuarioRepository,
                             ConvocatoriaRepository convocatoriaRepository,
                             AsistenciaRepository asistenciaRepository,
                             MensajeRepository mensajeRepository,
-                            NotaRepository notaRepository) {
+                            NotaRepository notaRepository,
+                            LigaRepository ligaRepository,
+                            PartidoRepository partidoRepository,
+                            ClasificacionEquipoRepository clasificacionEquipoRepository,
+                            EncuestaRepository encuestaRepository,
+                            VotoEncuestaRepository votoEncuestaRepository,
+                            MultaRepository multaRepository) {
         this.equipoRepository = equipoRepository;
         this.usuarioRepository = usuarioRepository;
         this.convocatoriaRepository = convocatoriaRepository;
         this.asistenciaRepository = asistenciaRepository;
         this.mensajeRepository = mensajeRepository;
         this.notaRepository = notaRepository;
+        this.ligaRepository = ligaRepository;
+        this.partidoRepository = partidoRepository;
+        this.clasificacionEquipoRepository = clasificacionEquipoRepository;
+        this.encuestaRepository = encuestaRepository;
+        this.votoEncuestaRepository = votoEncuestaRepository;
+        this.multaRepository = multaRepository;
     }
 
     @GetMapping
@@ -79,6 +92,18 @@ public class EquipoController {
                         asistenciaRepository.deleteAll(asistenciaRepository.findByConvocatoriaId(conv.getId()));
                     }
                     convocatoriaRepository.deleteAll(convocatorias);
+                    for (var liga : ligaRepository.findByEquipoId(equipo.getId())) {
+                        clasificacionEquipoRepository.deleteAll(clasificacionEquipoRepository.findByLigaIdOrderByPosicionAsc(liga.getId()));
+                        partidoRepository.deleteAll(partidoRepository.findByLigaIdOrderByJornadaAsc(liga.getId()));
+                    }
+                    ligaRepository.deleteAll(ligaRepository.findByEquipoId(equipo.getId()));
+                    mensajeRepository.deleteAll(mensajeRepository.findByEquipoIdOrderByFechaAsc(equipo.getId()));
+                    notaRepository.deleteAll(notaRepository.findByEquipoIdOrderByFechaDesc(equipo.getId()));
+                    for (var enc : encuestaRepository.findByEquipoIdOrderByFechaDesc(equipo.getId())) {
+                        votoEncuestaRepository.deleteAll(votoEncuestaRepository.findByEncuestaId(enc.getId()));
+                    }
+                    encuestaRepository.deleteAll(encuestaRepository.findByEquipoIdOrderByFechaDesc(equipo.getId()));
+                    multaRepository.deleteAll(multaRepository.findByEquipoIdOrderByFechaDesc(equipo.getId()));
                     equipo.getJugadores().clear();
                     equipoRepository.save(equipo);
                     equipoRepository.delete(equipo);

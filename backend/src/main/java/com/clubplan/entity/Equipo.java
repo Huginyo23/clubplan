@@ -45,6 +45,5 @@ public class Equipo {
     @Column(columnDefinition = "CLOB")
     private String escudo;
 
-    @Column(unique = true)
     private String codigoInvitacion;
 }
