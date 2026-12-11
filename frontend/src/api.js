@@ -230,3 +230,51 @@ export function eliminarClasificacion(id) {
 export function sincronizarLiga(ligaId) {
   return request('/ligas/' + ligaId + '/sync', { method: 'POST' })
 }
+
+export function generarInvitacion(equipoId) {
+  return request('/equipos/' + equipoId + '/invitacion', { method: 'POST' })
+}
+
+export function getInvitacion(equipoId) {
+  return request('/equipos/' + equipoId + '/invitacion')
+}
+
+export function unirseEquipo(codigo) {
+  return request('/equipos/unirse', { method: 'POST', body: JSON.stringify({ codigo }) })
+}
+
+export function getEncuestas(equipoId) {
+  return request('/equipos/' + equipoId + '/encuestas')
+}
+
+export function crearEncuesta(equipoId, pregunta, opciones) {
+  return request('/equipos/' + equipoId + '/encuestas', { method: 'POST', body: JSON.stringify({ pregunta, opciones }) })
+}
+
+export function votarEncuesta(encuestaId, opcion) {
+  return request('/encuestas/' + encuestaId + '/votar', { method: 'POST', body: JSON.stringify({ opcion }) })
+}
+
+export function eliminarEncuesta(id) {
+  return request('/encuestas/' + id, { method: 'DELETE' })
+}
+
+export function cerrarEncuesta(id) {
+  return request('/encuestas/' + id + '/cerrar', { method: 'PUT' })
+}
+
+export function getMultas(equipoId) {
+  return request('/equipos/' + equipoId + '/multas')
+}
+
+export function crearMulta(equipoId, jugadorId, motivo, cantidad) {
+  return request('/equipos/' + equipoId + '/multas', { method: 'POST', body: JSON.stringify({ jugadorId: String(jugadorId), motivo, cantidad: String(cantidad) }) })
+}
+
+export function pagarMulta(id) {
+  return request('/multas/' + id + '/pagar', { method: 'PUT' })
+}
+
+export function eliminarMulta(id) {
+  return request('/multas/' + id, { method: 'DELETE' })
+}

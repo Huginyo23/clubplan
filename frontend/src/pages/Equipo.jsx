@@ -1,9 +1,36 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getEstadisticasMensual, getMensajes, enviarMensaje, setCapitan, setResultado, getUser, avatarColor, getNotas, crearNota, eliminarNota } from '../api'
+import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getEstadisticasMensual, getMensajes, enviarMensaje, setCapitan, setResultado, getUser, avatarColor, getNotas, crearNota, eliminarNota, generarInvitacion, getInvitacion, getEncuestas, crearEncuesta, votarEncuesta, eliminarEncuesta, cerrarEncuesta, getMultas, crearMulta, pagarMulta, eliminarMulta } from '../api'
 import LigaSection from '../components/LigaSection'
 import Modal from '../components/Modal'
 import DEPORTES from '../deportes'
+
+function QRCode({ valor, size = 140 }) {
+  const mods = []
+  const data = valor.toUpperCase()
+  const s = Math.max(5, Math.ceil(size / (data.length + 6)))
+  const cols = data.length + 4
+  for (let r = 0; r < cols; r++) {
+    for (let c = 0; c < cols; c++) {
+      const isBorder = r === 0 || r === cols - 1 || c === 0 || c === cols - 1
+      const isCorner = (r < 3 && c < 3) || (r < 3 && c >= cols - 3) || (r >= cols - 3 && c < 3)
+      const isData = r >= 2 && r < cols - 2 && c >= 2 && c < cols - 2
+      let fill = false
+      if (isCorner) fill = true
+      else if (isBorder) fill = (r + c) % 2 === 0
+      else if (isData) {
+        const idx = (r - 2) * (cols - 4) + (c - 2)
+        fill = idx < data.length ? data.charCodeAt(idx) % 2 === 0 : (r * c) % 3 === 0
+      }
+      if (fill) mods.push(<rect key={`${r}-${c}`} x={c * s} y={r * s} width={s} height={s} fill="var(--texto)" />)
+    }
+  }
+  return (
+    <svg width={cols * s} height={cols * s} viewBox={`0 0 ${cols * s} ${cols * s}`} style={{ borderRadius: 8, background: 'var(--fondo)', padding: 8 }}>
+      {mods}
+    </svg>
+  )
+}
 
 function Equipo() {
   const { id } = useParams()
@@ -31,6 +58,16 @@ function Equipo() {
   const [notasJugador, setNotasJugador] = useState(null)
   const [notasData, setNotasData] = useState([])
   const [textoNota, setTextoNota] = useState('')
+  const [codigoInvitacion, setCodigoInvitacion] = useState('')
+  const [verInvitacion, setVerInvitacion] = useState(false)
+  const [encuestas, setEncuestas] = useState([])
+  const [verEncuestas, setVerEncuestas] = useState(false)
+  const [nuevaEncuesta, setNuevaEncuesta] = useState({ pregunta: '', opciones: ['', ''] })
+  const [creandoEncuesta, setCreandoEncuesta] = useState(false)
+  const [multas, setMultas] = useState([])
+  const [verMultas, setVerMultas] = useState(false)
+  const [nuevaMulta, setNuevaMulta] = useState({ jugadorId: '', motivo: '', cantidad: 1 })
+  const [creandoMulta, setCreandoMulta] = useState(false)
   const chatRef = useRef(null)
   const chatPollRef = useRef(null)
 
@@ -63,6 +100,8 @@ function Equipo() {
       getEstadisticas(id).then(setStats),
       getMensajes(id).then(setMensajes),
       getEstadisticasMensual(id).then(d => { if (Array.isArray(d)) setDatosMensual(d) }),
+      getEncuestas(id).then(d => { if (Array.isArray(d)) setEncuestas(d) }),
+      getMultas(id).then(d => { if (Array.isArray(d)) setMultas(d) }),
     ]).then(() => setCargando(false))
   }, [id])
 
@@ -589,6 +628,236 @@ function Equipo() {
       )}
 
       <LigaSection equipoId={id} esEntrenador={esEntrenador} />
+
+      {esEntrenador && (
+        <div className="card section-card" style={{ marginTop: '24px' }}>
+          <div className="flex-between" style={{ marginBottom: 0 }}>
+            <h3 className="section-title">🔗 Invitación por código</h3>
+            <button className="btn btn-outline btn-sm" onClick={() => {
+              setVerInvitacion(!verInvitacion)
+              if (!verInvitacion && !codigoInvitacion) {
+                getInvitacion(id).then(d => { if (d?.codigo) setCodigoInvitacion(d.codigo) })
+              }
+            }}>
+              {verInvitacion ? 'Ocultar' : 'Ver'}
+            </button>
+          </div>
+          {verInvitacion && (
+            <div style={{ marginTop: '16px', textAlign: 'center' }}>
+              {codigoInvitacion ? (
+                <div className="invitacion-panel">
+                  <QRCode valor={codigoInvitacion} />
+                  <div className="invitacion-codigo">{codigoInvitacion}</div>
+                  <p className="invitacion-hint">Los jugadores pueden unirse con este código desde su Dashboard</p>
+                  <button className="btn btn-outline btn-sm" onClick={() => {
+                    navigator.clipboard.writeText(codigoInvitacion)
+                    mostrarAviso('Código copiado')
+                  }}>Copiar código</button>
+                </div>
+              ) : (
+                <div>
+                  <p className="invitacion-hint">Genera un código para que los jugadores se unan al equipo</p>
+                  <button className="btn btn-primary btn-sm" onClick={async () => {
+                    const res = await generarInvitacion(id)
+                    if (res?.codigo) { setCodigoInvitacion(res.codigo); mostrarAviso('Código generado') }
+                  }}>Generar código</button>
+                </div>
+              )}
+              {codigoInvitacion && (
+                <button className="btn btn-outline btn-sm" style={{ marginTop: '8px' }} onClick={async () => {
+                  const res = await generarInvitacion(id)
+                  if (res?.codigo) { setCodigoInvitacion(res.codigo); mostrarAviso('Nuevo código generado') }
+                }}>Regenerar código</button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="card section-card" style={{ marginTop: '24px' }}>
+        <div className="flex-between" style={{ marginBottom: 0 }}>
+          <h3 className="section-title">📊 Encuestas</h3>
+          <button className="btn btn-outline btn-sm" onClick={() => setVerEncuestas(!verEncuestas)}>
+            {verEncuestas ? 'Ocultar' : 'Ver'} {encuestas.length > 0 && '(' + encuestas.length + ')'}
+          </button>
+        </div>
+        {verEncuestas && (
+          <div style={{ marginTop: '16px' }}>
+            {esEntrenador && !creandoEncuesta && (
+              <button className="btn btn-primary btn-sm" style={{ marginBottom: '12px' }} onClick={() => setCreandoEncuesta(true)}>+ Nueva encuesta</button>
+            )}
+            {creandoEncuesta && (
+              <form className="encuesta-form" onSubmit={async e => {
+                e.preventDefault()
+                const opsFiltradas = nuevaEncuesta.opciones.filter(o => o.trim())
+                if (opsFiltradas.length < 2) { mostrarAviso('Mínimo 2 opciones'); return }
+                await crearEncuesta(id, nuevaEncuesta.pregunta, opsFiltradas.join('|'))
+                setNuevaEncuesta({ pregunta: '', opciones: ['', ''] })
+                setCreandoEncuesta(false)
+                getEncuestas(id).then(d => { if (Array.isArray(d)) setEncuestas(d) })
+                mostrarAviso('Encuesta creada')
+              }}>
+                <input value={nuevaEncuesta.pregunta} onChange={e => setNuevaEncuesta({ ...nuevaEncuesta, pregunta: e.target.value })} placeholder="¿Cuál es la pregunta?" required className="inline-input" />
+                {nuevaEncuesta.opciones.map((op, i) => (
+                  <div key={i} className="encuesta-opcion-row">
+                    <input value={op} onChange={e => {
+                      const ops = [...nuevaEncuesta.opciones]
+                      ops[i] = e.target.value
+                      setNuevaEncuesta({ ...nuevaEncuesta, opciones: ops })
+                    }} placeholder={`Opción ${i + 1}`} className="inline-input" />
+                    {nuevaEncuesta.opciones.length > 2 && (
+                      <button type="button" className="btn btn-danger btn-xs" onClick={() => {
+                        const ops = nuevaEncuesta.opciones.filter((_, j) => j !== i)
+                        setNuevaEncuesta({ ...nuevaEncuesta, opciones: ops })
+                      }}>&times;</button>
+                    )}
+                  </div>
+                ))}
+                {nuevaEncuesta.opciones.length < 6 && (
+                  <button type="button" className="btn btn-outline btn-xs" onClick={() => setNuevaEncuesta({ ...nuevaEncuesta, opciones: [...nuevaEncuesta.opciones, ''] })}>+ Opción</button>
+                )}
+                <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                  <button type="submit" className="btn btn-primary btn-sm">Crear</button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setCreandoEncuesta(false)}>Cancelar</button>
+                </div>
+              </form>
+            )}
+            {encuestas.length === 0 && !creandoEncuesta && <p className="notas-empty">No hay encuestas</p>}
+            {encuestas.map(enc => {
+              const ops = enc.opciones.split('|')
+              const totalVotos = enc.totalVotos || 0
+              return (
+                <div key={enc.id} className="encuesta-card">
+                  <div className="encuesta-header">
+                    <span className="encuesta-pregunta">{enc.pregunta}</span>
+                    {!enc.activa && <span className="encuesta-cerrada">Cerrada</span>}
+                  </div>
+                  <div className="encuesta-opciones">
+                    {ops.map((op, i) => {
+                      const votos = enc.votos?.[i] || 0
+                      const pct = totalVotos > 0 ? Math.round(votos * 100 / totalVotos) : 0
+                      return (
+                        <div key={i} className="encuesta-opcion" onClick={async () => {
+                          if (!enc.activa) return
+                          await votarEncuesta(enc.id, i)
+                          getEncuestas(id).then(d => { if (Array.isArray(d)) setEncuestas(d) })
+                        }} style={{ cursor: enc.activa ? 'pointer' : 'default' }}>
+                          <div className="encuesta-opcion-bar" style={{ width: pct + '%' }} />
+                          <span className="encuesta-opcion-text">{op}</span>
+                          <span className="encuesta-opcion-pct">{votos} ({pct}%)</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <div className="encuesta-footer">
+                    <span className="encuesta-votos">{totalVotos} votos</span>
+                    {esEntrenador && enc.activa && (
+                      <button className="btn btn-outline btn-xs" onClick={async () => {
+                        await cerrarEncuesta(enc.id)
+                        getEncuestas(id).then(d => { if (Array.isArray(d)) setEncuestas(d) })
+                      }}>Cerrar</button>
+                    )}
+                    {esEntrenador && (
+                      <button className="btn btn-danger btn-xs" onClick={async () => {
+                        await eliminarEncuesta(enc.id)
+                        getEncuestas(id).then(d => { if (Array.isArray(d)) setEncuestas(d) })
+                      }}>Eliminar</button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="card section-card" style={{ marginTop: '24px' }}>
+        <div className="flex-between" style={{ marginBottom: 0 }}>
+          <h3 className="section-title">💰 Multas</h3>
+          <button className="btn btn-outline btn-sm" onClick={() => setVerMultas(!verMultas)}>
+            {verMultas ? 'Ocultar' : 'Ver'} {multas.length > 0 && '(' + multas.length + ')'}
+          </button>
+        </div>
+        {verMultas && (
+          <div style={{ marginTop: '16px' }}>
+            {esEntrenador && !creandoMulta && (
+              <button className="btn btn-primary btn-sm" style={{ marginBottom: '12px' }} onClick={() => setCreandoMulta(true)}>+ Nueva multa</button>
+            )}
+            {creandoMulta && equipo?.jugadores && (
+              <form className="multa-form" onSubmit={async e => {
+                e.preventDefault()
+                await crearMulta(id, nuevaMulta.jugadorId, nuevaMulta.motivo, nuevaMulta.cantidad)
+                setNuevaMulta({ jugadorId: '', motivo: '', cantidad: 1 })
+                setCreandoMulta(false)
+                getMultas(id).then(d => { if (Array.isArray(d)) setMultas(d) })
+                mostrarAviso('Multa creada')
+              }}>
+                <select value={nuevaMulta.jugadorId} onChange={e => setNuevaMulta({ ...nuevaMulta, jugadorId: e.target.value })} required className="inline-input">
+                  <option value="">Selecciona jugador</option>
+                  {equipo.jugadores.map(j => <option key={j.id} value={j.id}>{j.nombre}</option>)}
+                </select>
+                <input value={nuevaMulta.motivo} onChange={e => setNuevaMulta({ ...nuevaMulta, motivo: e.target.value })} placeholder="Motivo (ej: Llegar tarde)" required className="inline-input" />
+                <div className="multa-cantidad-row">
+                  <label>Cantidad (€):</label>
+                  <input type="number" min="0.5" step="0.5" value={nuevaMulta.cantidad} onChange={e => setNuevaMulta({ ...nuevaMulta, cantidad: parseFloat(e.target.value) })} className="inline-input" style={{ width: '80px' }} />
+                </div>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                  <button type="submit" className="btn btn-primary btn-sm">Crear</button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setCreandoMulta(false)}>Cancelar</button>
+                </div>
+              </form>
+            )}
+            {(() => {
+              const deudores = {}
+              multas.filter(m => !m.pagada).forEach(m => {
+                if (!deudores[m.jugador.nombre]) deudores[m.jugador.nombre] = 0
+                deudores[m.jugador.nombre] += m.cantidad
+              })
+              const ranking = Object.entries(deudores).sort((a, b) => b[1] - a[1])
+              if (ranking.length === 0) return null
+              return (
+                <div className="multas-ranking">
+                  <h4 className="multas-ranking-title">🏆 Ranking de deudores</h4>
+                  {ranking.map(([nombre, total], i) => (
+                    <div key={nombre} className="multas-ranking-item">
+                      <span className="multas-ranking-pos">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`}</span>
+                      <span className="multas-ranking-name">{nombre}</span>
+                      <span className="multas-ranking-total">{total.toFixed(2)} €</span>
+                    </div>
+                  ))}
+                </div>
+              )
+            })()}
+            {multas.length === 0 && !creandoMulta && <p className="notas-empty">No hay multas</p>}
+            {multas.map(m => (
+              <div key={m.id} className={`multa-item${m.pagada ? ' multa-pagada' : ''}`}>
+                <div className="multa-info">
+                  <span className="multa-jugador">{m.jugador.nombre}</span>
+                  <span className="multa-motivo">{m.motivo}</span>
+                </div>
+                <div className="multa-right">
+                  <span className="multa-cantidad">{m.cantidad.toFixed(2)} €</span>
+                  {m.pagada ? (
+                    <span className="multa-estado-pagada">Pagada ✓</span>
+                  ) : (
+                    <button className="btn btn-outline btn-xs" onClick={async () => {
+                      await pagarMulta(m.id)
+                      getMultas(id).then(d => { if (Array.isArray(d)) setMultas(d) })
+                      mostrarAviso('Multa marcada como pagada')
+                    }}>Pagar</button>
+                  )}
+                  {esEntrenador && (
+                    <button className="btn btn-danger btn-xs" onClick={async () => {
+                      await eliminarMulta(m.id)
+                      getMultas(id).then(d => { if (Array.isArray(d)) setMultas(d) })
+                    }}>&times;</button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="card section-card" style={{ marginTop: '24px' }}>
         <div className="flex-between" style={{ marginBottom: 0 }}>

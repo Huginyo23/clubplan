@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias, getPendientes, avatarColor, getRankingEquipos } from '../api'
+import { getEquipos, crearEquipo, eliminarEquipo, getUser, getTodasConvocatorias, getPendientes, avatarColor, getRankingEquipos, unirseEquipo } from '../api'
 import DEPORTES from '../deportes'
 import Modal from '../components/Modal'
 import Onboarding from '../components/Onboarding'
@@ -58,6 +58,8 @@ function Dashboard() {
   const [convsPorEquipo, setConvsPorEquipo] = useState({})
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('onboarding_done'))
   const [rankingEquipos, setRankingEquipos] = useState([])
+  const [codigoUnirse, setCodigoUnirse] = useState('')
+  const [uniendose, setUniendose] = useState(false)
   const navigate = useNavigate()
   const user = getUser()
   const countdown = useCountdown(proximas[0]?.fecha)
@@ -272,7 +274,30 @@ function Dashboard() {
             <span>Crear equipo</span>
           </div>
         )}
+        <div className="quick-link stagger-item" onClick={() => setUniendose(!uniendose)}>
+          <svg className="quick-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z"/></svg>
+          <span>Unirse a equipo</span>
+        </div>
       </div>
+
+      {uniendose && (
+        <div className="card" style={{ marginBottom: '20px' }}>
+          <h3 style={{ marginBottom: '12px' }}>Unirse con código de invitación</h3>
+          <form className="inline-form" onSubmit={async e => {
+            e.preventDefault()
+            if (!codigoUnirse.trim()) return
+            const res = await unirseEquipo(codigoUnirse.trim())
+            if (res?.error) { mostrarAviso(res.error); return }
+            setCodigoUnirse('')
+            setUniendose(false)
+            getEquipos().then(setEquipos)
+            mostrarAviso(res.mensaje || 'Te has unido al equipo')
+          }}>
+            <input value={codigoUnirse} onChange={e => setCodigoUnirse(e.target.value.toUpperCase())} placeholder="Código de invitación (ej: A1B2C3D4)" required className="inline-input" style={{ flex: 1, letterSpacing: '2px', fontWeight: 700, textTransform: 'uppercase' }} maxLength={8} />
+            <button type="submit" className="btn btn-primary">Unirme</button>
+          </form>
+        </div>
+      )}
 
       <div className="search-bar-wrap">
         <svg className="search-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
