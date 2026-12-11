@@ -54,6 +54,7 @@ function Dashboard() {
   const [aviso, setAviso] = useState('')
   const [proximas, setProximas] = useState([])
   const [pendientes, setPendientes] = useState([])
+  const [busqueda, setBusqueda] = useState('')
   const [convsPorEquipo, setConvsPorEquipo] = useState({})
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem('onboarding_done'))
   const [rankingEquipos, setRankingEquipos] = useState([])
@@ -98,6 +99,23 @@ function Dashboard() {
         localStorage.setItem('last_pendientes_count', String(pends.length))
       }
       if (Array.isArray(ranking)) setRankingEquipos(ranking)
+      if (Array.isArray(convs)) {
+        const ahora = Date.now()
+        const dosHoras = 2 * 60 * 60 * 1000
+        const proximas2h = convs.filter(c => {
+          const t = new Date(c.fecha).getTime()
+          return t > ahora && t - ahora < dosHoras
+        })
+        const notificadas = JSON.parse(localStorage.getItem('notificadas_conv') || '[]')
+        proximas2h.forEach(c => {
+          if (!notificadas.includes(c.id) && 'Notification' in window && Notification.permission === 'granted') {
+            const mins = Math.round((new Date(c.fecha).getTime() - ahora) / 60000)
+            new Notification('Recordatorio ClubPlan', { body: `"${c.titulo}" empieza en ${mins} minutos`, icon: '/logo.webp' })
+            notificadas.push(c.id)
+          }
+        })
+        localStorage.setItem('notificadas_conv', JSON.stringify(notificadas.slice(-50)))
+      }
       setCargando(false)
     })
     if ('Notification' in window && Notification.permission === 'default') {
@@ -256,6 +274,12 @@ function Dashboard() {
         )}
       </div>
 
+      <div className="search-bar-wrap">
+        <svg className="search-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input className="search-bar-input" placeholder="Buscar equipos, jugadores, convocatorias..." value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+        {busqueda && <button className="search-bar-clear" onClick={() => setBusqueda('')}>&times;</button>}
+      </div>
+
       <div className="flex-between">
         <h3 className="section-title">Mis equipos</h3>
         {user?.rol === 'ENTRENADOR' && (
@@ -294,7 +318,14 @@ function Dashboard() {
       )}
 
       <div className="grid" style={{ marginTop: '14px' }}>
-        {!cargando && equipos.map((equipo, i) => {
+        {!cargando && equipos.filter(eq => {
+          if (!busqueda.trim()) return true
+          const q = busqueda.toLowerCase()
+          if (eq.nombre.toLowerCase().includes(q)) return true
+          if ((DEPORTES[eq.deporte]?.nombre || '').toLowerCase().includes(q)) return true
+          if (eq.jugadores?.some(j => j.nombre.toLowerCase().includes(q))) return true
+          return false
+        }).map((equipo, i) => {
           const stats = convsPorEquipo[equipo.id]
           const jugadores = equipo.jugadores || []
           const deporteColor = DEPORTES[equipo.deporte]?.color || DEPORTES.futbol.color

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getMensajes, enviarMensaje, setCapitan, setResultado, getUser, avatarColor } from '../api'
+import { getEquipo, addJugador, removeJugador, editarEquipo, getConvocatorias, crearConvocatoria, eliminarConvocatoria, getEstadisticas, getEstadisticasMensual, getMensajes, enviarMensaje, setCapitan, setResultado, getUser, avatarColor, getNotas, crearNota, eliminarNota } from '../api'
 import LigaSection from '../components/LigaSection'
 import Modal from '../components/Modal'
 import DEPORTES from '../deportes'
@@ -27,6 +27,10 @@ function Equipo() {
   const [modal, setModal] = useState({ visible: false, titulo: '', mensaje: '', tipo: 'danger', onConfirm: null, inputPlaceholder: '' })
   const [cargando, setCargando] = useState(true)
   const [aviso, setAviso] = useState('')
+  const [datosMensual, setDatosMensual] = useState([])
+  const [notasJugador, setNotasJugador] = useState(null)
+  const [notasData, setNotasData] = useState([])
+  const [textoNota, setTextoNota] = useState('')
   const chatRef = useRef(null)
   const chatPollRef = useRef(null)
 
@@ -58,6 +62,7 @@ function Equipo() {
       getConvocatorias(id).then(setConvocatorias),
       getEstadisticas(id).then(setStats),
       getMensajes(id).then(setMensajes),
+      getEstadisticasMensual(id).then(d => { if (Array.isArray(d)) setDatosMensual(d) }),
     ]).then(() => setCargando(false))
   }, [id])
 
@@ -318,6 +323,15 @@ function Equipo() {
                 </div>
               </div>
               <div className="jugador-actions">
+                {esEntrenador && (
+                  <button onClick={() => {
+                    if (notasJugador === j.id) { setNotasJugador(null); return }
+                    setNotasJugador(j.id)
+                    getNotas(id, j.id).then(d => { if (Array.isArray(d)) setNotasData(d) })
+                  }} className="btn btn-outline btn-xs" title="Notas">
+                    📝
+                  </button>
+                )}
                 <button onClick={() => handleCapitan(j.id)} className="btn btn-outline btn-xs">
                   {equipo.capitanId === j.id ? 'Quitar C' : 'Capitán'}
                 </button>
@@ -325,6 +339,30 @@ function Equipo() {
                   Quitar
                 </button>
               </div>
+              {notasJugador === j.id && (
+                <div className="notas-panel">
+                  {notasData.length === 0 && <p className="notas-empty">Sin notas para este jugador</p>}
+                  {notasData.map(n => (
+                    <div key={n.id} className="nota-item">
+                      <div className="nota-texto">{n.texto}</div>
+                      <div className="nota-meta">
+                        <span>{new Date(n.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        <button className="nota-delete" onClick={() => eliminarNota(n.id).then(() => getNotas(id, j.id).then(d => { if (Array.isArray(d)) setNotasData(d) }))}>&times;</button>
+                      </div>
+                    </div>
+                  ))}
+                  <form className="notas-form" onSubmit={async e => {
+                    e.preventDefault()
+                    if (!textoNota.trim()) return
+                    await crearNota(id, j.id, textoNota)
+                    setTextoNota('')
+                    getNotas(id, j.id).then(d => { if (Array.isArray(d)) setNotasData(d) })
+                  }}>
+                    <input value={textoNota} onChange={e => setTextoNota(e.target.value)} placeholder="Añadir nota..." className="inline-input" style={{ flex: 1 }} />
+                    <button type="submit" className="btn btn-primary btn-xs">Guardar</button>
+                  </form>
+                </div>
+              )}
             </div>
           ))}
           {(!equipo.jugadores || equipo.jugadores.length === 0) && (
@@ -368,6 +406,43 @@ function Equipo() {
           )}
         </div>
       )}
+
+      {datosMensual.length > 1 && (() => {
+        const datos = datosMensual.slice(-12)
+        const max = Math.max(...datos.map(d => d.porcentaje), 1)
+        const W = 600, H = 200, PL = 40, PR = 10, PT = 10, PB = 40
+        const cW = W - PL - PR, cH = H - PT - PB
+        const step = cW / (datos.length - 1 || 1)
+        const points = datos.map((d, i) => [PL + i * step, PT + cH - (d.porcentaje / max) * cH])
+        const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ')
+        const area = line + ` L${points[points.length - 1][0]},${PT + cH} L${points[0][0]},${PT + cH} Z`
+        const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
+        return (
+          <div className="card section-card reveal-on-scroll" style={{ marginBottom: '20px' }}>
+            <h3 className="section-title">Evolución de asistencia</h3>
+            <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg">
+              {[0, 25, 50, 75, 100].map(v => {
+                const y = PT + cH - (v / max) * cH
+                return (
+                  <g key={v}>
+                    <line x1={PL} y1={y} x2={W - PR} y2={y} className="chart-grid" />
+                    <text x={PL - 6} y={y + 4} className="chart-label-y">{v}%</text>
+                  </g>
+                )
+              })}
+              <path d={area} className="chart-area" />
+              <path d={line} className="chart-line" />
+              {points.map((p, i) => (
+                <g key={i}>
+                  <circle cx={p[0]} cy={p[1]} r="4" className="chart-dot" />
+                  <text x={p[0]} y={PT + cH + 20} className="chart-label-x">{meses[parseInt(datos[i].mes.split('-')[1]) - 1]}</text>
+                  <text x={p[0]} y={p[1] - 10} className="chart-value">{datos[i].porcentaje}%</text>
+                </g>
+              ))}
+            </svg>
+          </div>
+        )
+      })()}
 
       {stats && stats.jugadores?.length > 0 && stats.totalConvocatorias > 0 && (
         <div className="card section-card ranking-section reveal-on-scroll">

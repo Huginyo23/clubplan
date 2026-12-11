@@ -119,6 +119,23 @@ export function getEstadisticas(equipoId) {
   return request('/equipos/' + equipoId + '/estadisticas')
 }
 
+export function getEstadisticasMensual(equipoId) {
+  return request('/equipos/' + equipoId + '/estadisticas/mensual')
+}
+
+export function getNotas(equipoId, jugadorId) {
+  const q = jugadorId ? '?jugadorId=' + jugadorId : ''
+  return request('/equipos/' + equipoId + '/notas' + q)
+}
+
+export function crearNota(equipoId, jugadorId, texto) {
+  return request('/equipos/' + equipoId + '/notas', { method: 'POST', body: JSON.stringify({ jugadorId: String(jugadorId), texto }) })
+}
+
+export function eliminarNota(notaId) {
+  return request('/equipos/notas/' + notaId, { method: 'DELETE' })
+}
+
 export function getPendientes() {
   return request('/convocatorias/pendientes')
 }

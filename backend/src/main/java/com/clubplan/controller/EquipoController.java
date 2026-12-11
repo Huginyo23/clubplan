@@ -2,11 +2,13 @@ package com.clubplan.controller;
 
 import com.clubplan.entity.Equipo;
 import com.clubplan.entity.Mensaje;
+import com.clubplan.entity.Nota;
 import com.clubplan.entity.Usuario;
 import com.clubplan.repository.AsistenciaRepository;
 import com.clubplan.repository.ConvocatoriaRepository;
 import com.clubplan.repository.EquipoRepository;
 import com.clubplan.repository.MensajeRepository;
+import com.clubplan.repository.NotaRepository;
 import com.clubplan.repository.UsuarioRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,17 +30,20 @@ public class EquipoController {
     private final ConvocatoriaRepository convocatoriaRepository;
     private final AsistenciaRepository asistenciaRepository;
     private final MensajeRepository mensajeRepository;
+    private final NotaRepository notaRepository;
 
     public EquipoController(EquipoRepository equipoRepository,
                             UsuarioRepository usuarioRepository,
                             ConvocatoriaRepository convocatoriaRepository,
                             AsistenciaRepository asistenciaRepository,
-                            MensajeRepository mensajeRepository) {
+                            MensajeRepository mensajeRepository,
+                            NotaRepository notaRepository) {
         this.equipoRepository = equipoRepository;
         this.usuarioRepository = usuarioRepository;
         this.convocatoriaRepository = convocatoriaRepository;
         this.asistenciaRepository = asistenciaRepository;
         this.mensajeRepository = mensajeRepository;
+        this.notaRepository = notaRepository;
     }
 
     @GetMapping
@@ -205,6 +210,37 @@ public class EquipoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/{id}/estadisticas/mensual")
+    public ResponseEntity<?> estadisticasMensual(@PathVariable Long id) {
+        return equipoRepository.findById(id)
+                .map(equipo -> {
+                    var convocatorias = convocatoriaRepository.findByEquipoIdOrderByFechaDesc(equipo.getId());
+                    Map<String, long[]> meses = new java.util.TreeMap<>();
+                    for (var conv : convocatorias) {
+                        String mes = conv.getFecha().toLocalDate().getYear() + "-" +
+                                String.format("%02d", conv.getFecha().toLocalDate().getMonthValue());
+                        meses.putIfAbsent(mes, new long[]{0, 0});
+                        var asistencias = asistenciaRepository.findByConvocatoriaId(conv.getId());
+                        for (var a : asistencias) {
+                            meses.get(mes)[1]++;
+                            if (a.getEstado() == com.clubplan.entity.Asistencia.Estado.CONFIRMADO)
+                                meses.get(mes)[0]++;
+                        }
+                    }
+                    List<Map<String, Object>> result = new ArrayList<>();
+                    for (var entry : meses.entrySet()) {
+                        Map<String, Object> m = new HashMap<>();
+                        m.put("mes", entry.getKey());
+                        m.put("confirmados", entry.getValue()[0]);
+                        m.put("total", entry.getValue()[1]);
+                        m.put("porcentaje", entry.getValue()[1] > 0 ? Math.round(entry.getValue()[0] * 100.0 / entry.getValue()[1]) : 0);
+                        result.add(m);
+                    }
+                    return ResponseEntity.ok(result);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}/jugadores/{jugadorId}")
     public ResponseEntity<?> removeJugador(@PathVariable Long id,
                                             @PathVariable Long jugadorId,
@@ -260,6 +296,57 @@ public class EquipoController {
                     mensaje.setFecha(LocalDateTime.now());
                     mensajeRepository.save(mensaje);
                     return ResponseEntity.ok(Map.of("mensaje", "Mensaje enviado"));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/notas")
+    public ResponseEntity<?> getNotas(@PathVariable Long id,
+                                       @RequestParam(required = false) Long jugadorId,
+                                       @AuthenticationPrincipal Usuario usuario) {
+        return equipoRepository.findById(id)
+                .filter(e -> e.getEntrenador().getId().equals(usuario.getId()))
+                .map(equipo -> {
+                    List<Nota> notas = jugadorId != null
+                            ? notaRepository.findByEquipoIdAndJugadorIdOrderByFechaDesc(id, jugadorId)
+                            : notaRepository.findByEquipoIdOrderByFechaDesc(id);
+                    return ResponseEntity.ok(notas);
+                })
+                .orElse(ResponseEntity.status(403).body(null));
+    }
+
+    @PostMapping("/{id}/notas")
+    public ResponseEntity<?> crearNota(@PathVariable Long id,
+                                        @RequestBody Map<String, String> body,
+                                        @AuthenticationPrincipal Usuario usuario) {
+        return equipoRepository.findById(id)
+                .filter(e -> e.getEntrenador().getId().equals(usuario.getId()))
+                .map(equipo -> {
+                    Long jugadorId = Long.parseLong(body.get("jugadorId"));
+                    return usuarioRepository.findById(jugadorId)
+                            .map(jugador -> {
+                                Nota nota = new Nota();
+                                nota.setEquipo(equipo);
+                                nota.setJugador(jugador);
+                                nota.setEntrenador(usuario);
+                                nota.setTexto(body.get("texto"));
+                                nota.setFecha(LocalDateTime.now());
+                                notaRepository.save(nota);
+                                return ResponseEntity.ok(Map.of("mensaje", "Nota guardada"));
+                            })
+                            .orElse(ResponseEntity.notFound().build());
+                })
+                .orElse(ResponseEntity.status(403).body(Map.of("error", "No tienes permiso")));
+    }
+
+    @DeleteMapping("/notas/{notaId}")
+    public ResponseEntity<?> eliminarNota(@PathVariable Long notaId,
+                                           @AuthenticationPrincipal Usuario usuario) {
+        return notaRepository.findById(notaId)
+                .filter(n -> n.getEntrenador().getId().equals(usuario.getId()))
+                .map(nota -> {
+                    notaRepository.delete(nota);
+                    return ResponseEntity.ok(Map.of("mensaje", "Nota eliminada"));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
